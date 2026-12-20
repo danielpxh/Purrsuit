@@ -60,5 +60,9 @@ Design notes and the research behind the mechanics are in
 
 ## License
 
-Code is under the MIT License, see [LICENSE](LICENSE). The bundled fonts (Lilita One and
-Nunito) are under the SIL Open Font License, see `purrsuit-rs/assets/fonts/`.
+Copyright (c) 2026 Daniel. All rights reserved. Purrsuit is proprietary software: the code is
+shown here for reference only and may not be copied, modified or redistributed without
+permission. See [LICENSE](LICENSE).
+
+The bundled fonts (Lilita One and Nunito) are under the SIL Open Font License, see
+`purrsuit-rs/assets/fonts/`.
