@@ -1,0 +1,20 @@
+# Rust build output
+/purrsuit-rs/target/
+**/*.rs.bk
+
+# HTML build output (purrsuit/src/build.sh)
+/purrsuit/src/dist/
+
+# Test and tool output
+*.png.light.png
+*.png.overlay.png
+__pycache__/
+node_modules/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

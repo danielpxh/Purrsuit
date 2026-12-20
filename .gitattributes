@@ -1,0 +1,5 @@
+# Keep text files with LF line endings in the repo on every platform
+* text=auto eol=lf
+
+*.png binary
+*.ttf binary
