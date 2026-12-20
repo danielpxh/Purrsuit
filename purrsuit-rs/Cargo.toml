@@ -1,0 +1,21 @@
+[package]
+name = "purrsuit"
+version = "0.1.0"
+edition = "2021"
+description = "Purrsuit: Whisker Beat, ported from the HTML build to Rust + SDL2"
+license = "Proprietary"
+
+[dependencies]
+sdl2 = { version = "0.37", features = ["unsafe_textures"] }
+tiny-skia = "0.11"
+ttf-parser = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
