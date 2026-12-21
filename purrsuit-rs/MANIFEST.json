@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-20T09:08:01Z",
+ "generated": "2026-12-21T14:00:28Z",
  "summary": {
   "html_binary_assets": "none: the HTML build has no image or audio files; every sprite is canvas code and every sound is synthesised",
-  "items": 112,
-  "ported": 112,
+  "items": 115,
+  "ported": 115,
   "missing": []
  },
  "items": [
@@ -37,17 +37,35 @@
   {
    "kind": "sprite",
    "name": "drawShopGoods",
-   "html": "purrsuit/src/03_art.js:242",
-   "rust": "src/art.rs:593",
+   "html": "purrsuit/src/03_art.js:403",
+   "rust": "src/art.rs:1063",
    "rust_symbol": "draw_shop_goods",
    "note": "per-shop window displays",
    "status": "ported"
   },
   {
    "kind": "sprite",
+   "name": "drawShopIcon",
+   "html": "purrsuit/src/03_art.js:290",
+   "rust": "src/art.rs:671",
+   "rust_symbol": "draw_shop_icon",
+   "note": "big picture of each shop's goods on its roof board",
+   "status": "ported"
+  },
+  {
+   "kind": "sprite",
+   "name": "drawAwning",
+   "html": "purrsuit/src/03_art.js:274",
+   "rust": "src/art.rs:582",
+   "rust_symbol": "draw_awning",
+   "note": "shop awnings: stripe, solid, canopy, rainbow",
+   "status": "ported"
+  },
+  {
+   "kind": "sprite",
    "name": "sign",
-   "html": "purrsuit/src/03_art.js:270",
-   "rust": "src/art.rs:766",
+   "html": "purrsuit/src/03_art.js:435",
+   "rust": "src/art.rs:1255",
    "rust_symbol": "sign",
    "note": "shop name boards",
    "status": "ported"
@@ -55,8 +73,8 @@
   {
    "kind": "sprite",
    "name": "drawFish",
-   "html": "purrsuit/src/03_art.js:276",
-   "rust": "src/art.rs:777",
+   "html": "purrsuit/src/03_art.js:441",
+   "rust": "src/art.rs:1266",
    "rust_symbol": "draw_fish",
    "note": "fish pickup, fish stall goods, fish-treat icon",
    "status": "ported"
@@ -64,8 +82,8 @@
   {
    "kind": "sprite",
    "name": "drawPropShadow",
-   "html": "purrsuit/src/03_art.js:284",
-   "rust": "src/art.rs:800",
+   "html": "purrsuit/src/03_art.js:449",
+   "rust": "src/art.rs:1289",
    "rust_symbol": "draw_prop_shadow",
    "note": "",
    "status": "ported"
@@ -73,8 +91,8 @@
   {
    "kind": "sprite",
    "name": "drawProp",
-   "html": "purrsuit/src/03_art.js:290",
-   "rust": "src/art.rs:811",
+   "html": "purrsuit/src/03_art.js:455",
+   "rust": "src/art.rs:1300",
    "rust_symbol": "draw_prop",
    "note": "low props: benches, bins, hydrants, crates, boxes, bushes, planters, fountains",
    "status": "ported"
@@ -82,8 +100,8 @@
   {
    "kind": "sprite",
    "name": "drawTallProp",
-   "html": "purrsuit/src/03_art.js:388",
-   "rust": "src/art.rs:1043",
+   "html": "purrsuit/src/03_art.js:553",
+   "rust": "src/art.rs:1532",
    "rust_symbol": "draw_tall_prop",
    "note": "trees, lamps (lit at night), traffic lights, stalls, signs",
    "status": "ported"
@@ -91,8 +109,8 @@
   {
    "kind": "sprite",
    "name": "drawCarBody",
-   "html": "purrsuit/src/03_art.js:422",
-   "rust": "src/art.rs:1131",
+   "html": "purrsuit/src/03_art.js:587",
+   "rust": "src/art.rs:1620",
    "rust_symbol": "draw_car_body",
    "note": "car, taxi, van, bus; headlights at night; brake lights",
    "status": "ported"
@@ -100,8 +118,8 @@
   {
    "kind": "sprite",
    "name": "makeLook",
-   "html": "purrsuit/src/03_art.js:453",
-   "rust": "src/art.rs:1219",
+   "html": "purrsuit/src/03_art.js:618",
+   "rust": "src/art.rs:1708",
    "rust_symbol": "make_look",
    "note": "random citizen looks per role",
    "status": "ported"
@@ -109,8 +127,8 @@
   {
    "kind": "sprite",
    "name": "drawHat",
-   "html": "purrsuit/src/03_art.js:472",
-   "rust": "src/art.rs:1297",
+   "html": "purrsuit/src/03_art.js:637",
+   "rust": "src/art.rs:1786",
    "rust_symbol": "draw_hat",
    "note": "caps, beanies, rain hat, beret, Magpie hat",
    "status": "ported"
@@ -118,8 +136,8 @@
   {
    "kind": "sprite",
    "name": "drawHair",
-   "html": "purrsuit/src/03_art.js:484",
-   "rust": "src/art.rs:1361",
+   "html": "purrsuit/src/03_art.js:649",
+   "rust": "src/art.rs:1850",
    "rust_symbol": "draw_hair",
    "note": "8 hair styles",
    "status": "ported"
@@ -127,8 +145,8 @@
   {
    "kind": "sprite",
    "name": "torsoFill",
-   "html": "purrsuit/src/03_art.js:502",
-   "rust": "src/art.rs:1433",
+   "html": "purrsuit/src/03_art.js:667",
+   "rust": "src/art.rs:1922",
    "rust_symbol": "torso_fill",
    "note": "hoodie, coat, stripes",
    "status": "ported"
@@ -136,8 +154,8 @@
   {
    "kind": "sprite",
    "name": "drawHuman",
-   "html": "purrsuit/src/03_art.js:512",
-   "rust": "src/art.rs:1458",
+   "html": "purrsuit/src/03_art.js:677",
+   "rust": "src/art.rs:1947",
    "rust_symbol": "draw_human",
    "note": "people: front, back, side; carry items; scooter; booked/cuffed",
    "status": "ported"
@@ -145,8 +163,8 @@
   {
    "kind": "sprite",
    "name": "drawCat",
-   "html": "purrsuit/src/03_art.js:662",
-   "rust": "src/art.rs:1873",
+   "html": "purrsuit/src/03_art.js:827",
+   "rust": "src/art.rs:2362",
    "rust_symbol": "draw_cat",
    "note": "Officer Whiskers: 4 facings, walk cycle, pounce, sneak, dizzy, zoomies",
    "status": "ported"
@@ -154,8 +172,8 @@
   {
    "kind": "sprite",
    "name": "drawCatEars",
-   "html": "purrsuit/src/03_art.js:638",
-   "rust": "src/art.rs:1812",
+   "html": "purrsuit/src/03_art.js:803",
+   "rust": "src/art.rs:2301",
    "rust_symbol": "draw_cat_ears",
    "note": "",
    "status": "ported"
@@ -163,8 +181,8 @@
   {
    "kind": "sprite",
    "name": "drawCatCap",
-   "html": "purrsuit/src/03_art.js:650",
-   "rust": "src/art.rs:1849",
+   "html": "purrsuit/src/03_art.js:815",
+   "rust": "src/art.rs:2338",
    "rust_symbol": "draw_cat_cap",
    "note": "police cap with badge",
    "status": "ported"
@@ -172,8 +190,8 @@
   {
    "kind": "sprite",
    "name": "drawHiddenCat",
-   "html": "purrsuit/src/03_art.js:773",
-   "rust": "src/art.rs:2223",
+   "html": "purrsuit/src/03_art.js:938",
+   "rust": "src/art.rs:2712",
    "rust_symbol": "draw_hidden_cat",
    "note": "cat hiding in box or bush",
    "status": "ported"
@@ -181,8 +199,8 @@
   {
    "kind": "sprite",
    "name": "drawPigeon",
-   "html": "purrsuit/src/03_art.js:786",
-   "rust": "src/art.rs:2259",
+   "html": "purrsuit/src/03_art.js:951",
+   "rust": "src/art.rs:2748",
    "rust_symbol": "draw_pigeon",
    "note": "idle, pecking, flying",
    "status": "ported"
@@ -190,8 +208,8 @@
   {
    "kind": "sprite",
    "name": "drawLitter",
-   "html": "purrsuit/src/03_art.js:801",
-   "rust": "src/art.rs:2307",
+   "html": "purrsuit/src/03_art.js:966",
+   "rust": "src/art.rs:2796",
    "rust_symbol": "draw_litter",
    "note": "wrappers, cans, cups",
    "status": "ported"
@@ -199,8 +217,8 @@
   {
    "kind": "sprite",
    "name": "drawPortrait",
-   "html": "purrsuit/src/03_art.js:809",
-   "rust": "src/art.rs:1458",
+   "html": "purrsuit/src/03_art.js:974",
+   "rust": "src/art.rs:1947",
    "rust_symbol": "draw_human",
    "note": "briefing portraits: drawn with draw_human from src/ui.rs (Ui::draw_brief)",
    "status": "ported"
@@ -208,8 +226,8 @@
   {
    "kind": "sprite",
    "name": "setCatLook",
-   "html": "purrsuit/src/03_art.js:636",
-   "rust": "src/art.rs:1808",
+   "html": "purrsuit/src/03_art.js:801",
+   "rust": "src/art.rs:2297",
    "rust_symbol": "cat_look",
    "note": "coat colours",
    "status": "ported"
@@ -217,8 +235,8 @@
   {
    "kind": "sprite",
    "name": "drawHUD (all HUD widgets)",
-   "html": "purrsuit/src/06_game.js:693",
-   "rust": "src/game.rs:2323",
+   "html": "purrsuit/src/06_game.js:695",
+   "rust": "src/game.rs:2390",
    "rust_symbol": "draw_hud",
    "note": "timer, trust bar, quota paws, boss panel, clock-out pill, score/combo, minimap, ability buttons, toasts, tips, arrows, banner",
    "status": "ported"
@@ -226,8 +244,8 @@
   {
    "kind": "sprite",
    "name": "drawQTE",
-   "html": "purrsuit/src/06_game.js:693",
-   "rust": "src/game.rs:2733",
+   "html": "purrsuit/src/06_game.js:695",
+   "rust": "src/game.rs:2841",
    "rust_symbol": "draw_qte",
    "note": "struggle meter",
    "status": "ported"
@@ -236,7 +254,7 @@
    "kind": "sprite",
    "name": "drawMinimap / renderMinimap",
    "html": "purrsuit/src/06_game.js:63",
-   "rust": "src/game.rs:2279",
+   "rust": "src/game.rs:2346",
    "rust_symbol": "render_minimap",
    "note": "",
    "status": "ported"
@@ -244,8 +262,8 @@
   {
    "kind": "sprite",
    "name": "drawLighting",
-   "html": "purrsuit/src/06_game.js:683",
-   "rust": "src/game.rs:2212",
+   "html": "purrsuit/src/06_game.js:685",
+   "rust": "src/game.rs:2279",
    "rust_symbol": "render_lighting",
    "note": "night darkness with light holes plus additive lamp glows",
    "status": "ported"
@@ -253,8 +271,8 @@
   {
    "kind": "sprite",
    "name": "drawDecals",
-   "html": "purrsuit/src/06_game.js:654",
-   "rust": "src/game.rs:1965",
+   "html": "purrsuit/src/06_game.js:656",
+   "rust": "src/game.rs:2032",
    "rust_symbol": "draw_decals",
    "note": "graffiti, reports, pickups, marbles",
    "status": "ported"
@@ -262,8 +280,8 @@
   {
    "kind": "sprite",
    "name": "drawOverheads",
-   "html": "purrsuit/src/06_game.js:680",
-   "rust": "src/game.rs:2108",
+   "html": "purrsuit/src/06_game.js:682",
+   "rust": "src/game.rs:2175",
    "rust_symbol": "draw_overheads",
    "note": "awareness rings, ! marks, speech bubbles",
    "status": "ported"
@@ -271,8 +289,8 @@
   {
    "kind": "sprite",
    "name": "drawCatFull",
-   "html": "purrsuit/src/06_game.js:674",
-   "rust": "src/game.rs:1916",
+   "html": "purrsuit/src/06_game.js:676",
+   "rust": "src/game.rs:1983",
    "rust_symbol": "draw_cat_full",
    "note": "trail, cooldown ring, stamina pie, dizzy stars",
    "status": "ported"
@@ -289,8 +307,8 @@
   {
    "kind": "sprite",
    "name": "title badge + cat (UI.animTitle)",
-   "html": "purrsuit/src/07_ui.js:114",
-   "rust": "src/ui.rs:544",
+   "html": "purrsuit/src/07_ui.js:121",
+   "rust": "src/ui.rs:563",
    "rust_symbol": "draw_title",
    "note": "",
    "status": "ported"
@@ -299,7 +317,7 @@
    "kind": "sprite",
    "name": "svgStar / svgFish (menu icons)",
    "html": "purrsuit/src/07_ui.js:2",
-   "rust": "src/art.rs:777",
+   "rust": "src/art.rs:1266",
    "rust_symbol": "draw_fish",
    "note": "menu icons: stars drawn with Canvas::star5, fish with draw_fish",
    "status": "ported"
@@ -307,7 +325,7 @@
   {
    "kind": "sound",
    "name": "step",
-   "html": "purrsuit/src/01_core.js:173",
+   "html": "purrsuit/src/01_core.js:187",
    "rust": "src/audio.rs:680",
    "rust_symbol": "step",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -316,7 +334,7 @@
   {
    "kind": "sound",
    "name": "pounce",
-   "html": "purrsuit/src/01_core.js:85",
+   "html": "purrsuit/src/01_core.js:99",
    "rust": "src/audio.rs:681",
    "rust_symbol": "pounce",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -325,7 +343,7 @@
   {
    "kind": "sound",
    "name": "windup",
-   "html": "purrsuit/src/01_core.js:177",
+   "html": "purrsuit/src/01_core.js:191",
    "rust": "src/audio.rs:685",
    "rust_symbol": "windup",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -334,7 +352,7 @@
   {
    "kind": "sound",
    "name": "land",
-   "html": "purrsuit/src/01_core.js:178",
+   "html": "purrsuit/src/01_core.js:192",
    "rust": "src/audio.rs:686",
    "rust_symbol": "land",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -343,7 +361,7 @@
   {
    "kind": "sound",
    "name": "tackle",
-   "html": "purrsuit/src/01_core.js:179",
+   "html": "purrsuit/src/01_core.js:193",
    "rust": "src/audio.rs:690",
    "rust_symbol": "tackle",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -352,7 +370,7 @@
   {
    "kind": "sound",
    "name": "book",
-   "html": "purrsuit/src/01_core.js:183",
+   "html": "purrsuit/src/01_core.js:197",
    "rust": "src/audio.rs:695",
    "rust_symbol": "book",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -361,7 +379,7 @@
   {
    "kind": "sound",
    "name": "ticket",
-   "html": "purrsuit/src/01_core.js:184",
+   "html": "purrsuit/src/01_core.js:198",
    "rust": "src/audio.rs:700",
    "rust_symbol": "ticket",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -370,7 +388,7 @@
   {
    "kind": "sound",
    "name": "coin",
-   "html": "purrsuit/src/01_core.js:185",
+   "html": "purrsuit/src/01_core.js:199",
    "rust": "src/audio.rs:705",
    "rust_symbol": "coin",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -379,7 +397,7 @@
   {
    "kind": "sound",
    "name": "litter",
-   "html": "purrsuit/src/01_core.js:186",
+   "html": "purrsuit/src/01_core.js:200",
    "rust": "src/audio.rs:709",
    "rust_symbol": "litter",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -388,7 +406,7 @@
   {
    "kind": "sound",
    "name": "wrong",
-   "html": "purrsuit/src/01_core.js:187",
+   "html": "purrsuit/src/01_core.js:201",
    "rust": "src/audio.rs:713",
    "rust_symbol": "wrong",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -397,7 +415,7 @@
   {
    "kind": "sound",
    "name": "alert",
-   "html": "purrsuit/src/01_core.js:188",
+   "html": "purrsuit/src/01_core.js:202",
    "rust": "src/audio.rs:717",
    "rust_symbol": "alert",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -406,7 +424,7 @@
   {
    "kind": "sound",
    "name": "report",
-   "html": "purrsuit/src/01_core.js:189",
+   "html": "purrsuit/src/01_core.js:203",
    "rust": "src/audio.rs:721",
    "rust_symbol": "report",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -415,7 +433,7 @@
   {
    "kind": "sound",
    "name": "alarm",
-   "html": "purrsuit/src/01_core.js:190",
+   "html": "purrsuit/src/01_core.js:204",
    "rust": "src/audio.rs:726",
    "rust_symbol": "alarm",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -424,7 +442,7 @@
   {
    "kind": "sound",
    "name": "honk",
-   "html": "purrsuit/src/01_core.js:191",
+   "html": "purrsuit/src/01_core.js:205",
    "rust": "src/audio.rs:731",
    "rust_symbol": "honk",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -433,7 +451,7 @@
   {
    "kind": "sound",
    "name": "spray",
-   "html": "purrsuit/src/01_core.js:192",
+   "html": "purrsuit/src/01_core.js:206",
    "rust": "src/audio.rs:738",
    "rust_symbol": "spray",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -442,7 +460,7 @@
   {
    "kind": "sound",
    "name": "whistle",
-   "html": "purrsuit/src/01_core.js:193",
+   "html": "purrsuit/src/01_core.js:207",
    "rust": "src/audio.rs:744",
    "rust_symbol": "whistle",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -451,7 +469,7 @@
   {
    "kind": "sound",
    "name": "smoke",
-   "html": "purrsuit/src/01_core.js:194",
+   "html": "purrsuit/src/01_core.js:208",
    "rust": "src/audio.rs:750",
    "rust_symbol": "smoke",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -460,7 +478,7 @@
   {
    "kind": "sound",
    "name": "flap",
-   "html": "purrsuit/src/01_core.js:195",
+   "html": "purrsuit/src/01_core.js:209",
    "rust": "src/audio.rs:754",
    "rust_symbol": "flap",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -469,7 +487,7 @@
   {
    "kind": "sound",
    "name": "qtick",
-   "html": "purrsuit/src/01_core.js:196",
+   "html": "purrsuit/src/01_core.js:210",
    "rust": "src/audio.rs:762",
    "rust_symbol": "qtick",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -478,7 +496,7 @@
   {
    "kind": "sound",
    "name": "qhit",
-   "html": "purrsuit/src/01_core.js:197",
+   "html": "purrsuit/src/01_core.js:211",
    "rust": "src/audio.rs:763",
    "rust_symbol": "qhit",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -487,7 +505,7 @@
   {
    "kind": "sound",
    "name": "qmiss",
-   "html": "purrsuit/src/01_core.js:198",
+   "html": "purrsuit/src/01_core.js:212",
    "rust": "src/audio.rs:767",
    "rust_symbol": "qmiss",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -496,7 +514,7 @@
   {
    "kind": "sound",
    "name": "ui",
-   "html": "purrsuit/src/01_core.js:199",
+   "html": "purrsuit/src/01_core.js:213",
    "rust": "src/audio.rs:768",
    "rust_symbol": "ui",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -505,7 +523,7 @@
   {
    "kind": "sound",
    "name": "uiok",
-   "html": "purrsuit/src/01_core.js:200",
+   "html": "purrsuit/src/01_core.js:214",
    "rust": "src/audio.rs:769",
    "rust_symbol": "uiok",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -514,7 +532,7 @@
   {
    "kind": "sound",
    "name": "star",
-   "html": "purrsuit/src/01_core.js:201",
+   "html": "purrsuit/src/01_core.js:215",
    "rust": "src/audio.rs:773",
    "rust_symbol": "star",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -523,7 +541,7 @@
   {
    "kind": "sound",
    "name": "catnip",
-   "html": "purrsuit/src/01_core.js:202",
+   "html": "purrsuit/src/01_core.js:216",
    "rust": "src/audio.rs:777",
    "rust_symbol": "catnip",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -532,7 +550,7 @@
   {
    "kind": "sound",
    "name": "splash",
-   "html": "purrsuit/src/01_core.js:203",
+   "html": "purrsuit/src/01_core.js:217",
    "rust": "src/audio.rs:782",
    "rust_symbol": "splash",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -541,7 +559,7 @@
   {
    "kind": "sound",
    "name": "slip",
-   "html": "purrsuit/src/01_core.js:204",
+   "html": "purrsuit/src/01_core.js:218",
    "rust": "src/audio.rs:783",
    "rust_symbol": "slip",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -550,7 +568,7 @@
   {
    "kind": "sound",
    "name": "win",
-   "html": "purrsuit/src/01_core.js:205",
+   "html": "purrsuit/src/01_core.js:219",
    "rust": "src/audio.rs:784",
    "rust_symbol": "win",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -559,7 +577,7 @@
   {
    "kind": "sound",
    "name": "lose",
-   "html": "purrsuit/src/01_core.js:206",
+   "html": "purrsuit/src/01_core.js:220",
    "rust": "src/audio.rs:789",
    "rust_symbol": "lose",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -568,7 +586,7 @@
   {
    "kind": "sound",
    "name": "escape",
-   "html": "purrsuit/src/01_core.js:207",
+   "html": "purrsuit/src/01_core.js:221",
    "rust": "src/audio.rs:794",
    "rust_symbol": "escape",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -577,7 +595,7 @@
   {
    "kind": "sound",
    "name": "shout",
-   "html": "purrsuit/src/01_core.js:208",
+   "html": "purrsuit/src/01_core.js:222",
    "rust": "src/audio.rs:795",
    "rust_symbol": "shout",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -586,7 +604,7 @@
   {
    "kind": "sound",
    "name": "purr",
-   "html": "purrsuit/src/01_core.js:209",
+   "html": "purrsuit/src/01_core.js:223",
    "rust": "src/audio.rs:796",
    "rust_symbol": "purr",
    "note": "synthesised (Web Audio in HTML, software mixer in Rust)",
@@ -595,7 +613,7 @@
   {
    "kind": "sound",
    "name": "meow",
-   "html": "purrsuit/src/01_core.js:150",
+   "html": "purrsuit/src/01_core.js:164",
    "rust": "src/audio.rs:643",
    "rust_symbol": "meow",
    "note": "pitched cat voice, spatialised",
@@ -604,7 +622,7 @@
   {
    "kind": "music",
    "name": "day",
-   "html": "purrsuit/src/01_core.js:216",
+   "html": "purrsuit/src/01_core.js:230",
    "rust": "src/audio.rs:165",
    "rust_symbol": "Mood",
    "note": "sequenced in the audio thread (Mood::Day)",
@@ -613,7 +631,7 @@
   {
    "kind": "music",
    "name": "night",
-   "html": "purrsuit/src/01_core.js:229",
+   "html": "purrsuit/src/01_core.js:243",
    "rust": "src/audio.rs:165",
    "rust_symbol": "Mood",
    "note": "sequenced in the audio thread (Mood::Night)",
@@ -631,7 +649,7 @@
   {
    "kind": "music",
    "name": "menu",
-   "html": "purrsuit/src/01_core.js:229",
+   "html": "purrsuit/src/01_core.js:243",
    "rust": "src/audio.rs:165",
    "rust_symbol": "Mood",
    "note": "sequenced in the audio thread (Mood::Menu)",
@@ -668,7 +686,7 @@
    "kind": "data",
    "name": "SHIFTS",
    "html": "purrsuit/src/06_game.js:2",
-   "rust": "src/game.rs:32",
+   "rust": "src/game.rs:33",
    "rust_symbol": "SHIFTS",
    "note": "",
    "status": "ported"
@@ -677,7 +695,7 @@
    "kind": "data",
    "name": "PATROL",
    "html": "purrsuit/src/06_game.js:9",
-   "rust": "src/game.rs:39",
+   "rust": "src/game.rs:40",
    "rust_symbol": "PATROL",
    "note": "",
    "status": "ported"
@@ -686,7 +704,7 @@
    "kind": "data",
    "name": "UPGRADES",
    "html": "purrsuit/src/06_game.js:10",
-   "rust": "src/game.rs:47",
+   "rust": "src/game.rs:48",
    "rust_symbol": "UPGRADES",
    "note": "",
    "status": "ported"
@@ -721,9 +739,18 @@
   {
    "kind": "data",
    "name": "SHOP_GOODS",
-   "html": "purrsuit/src/03_art.js:241",
-   "rust": "src/art.rs:569",
+   "html": "purrsuit/src/03_art.js:249",
+   "rust": "src/art.rs:1039",
    "rust_symbol": "shop_goods",
+   "note": "",
+   "status": "ported"
+  },
+  {
+   "kind": "data",
+   "name": "SHOP_LOOKS",
+   "html": "purrsuit/src/03_art.js:251",
+   "rust": "src/art.rs:645",
+   "rust_symbol": "shop_look",
    "note": "",
    "status": "ported"
   },
@@ -748,8 +775,8 @@
   {
    "kind": "data",
    "name": "SKINS",
-   "html": "purrsuit/src/03_art.js:448",
-   "rust": "src/art.rs:1189",
+   "html": "purrsuit/src/03_art.js:613",
+   "rust": "src/art.rs:1678",
    "rust_symbol": "SKINS",
    "note": "",
    "status": "ported"
@@ -757,8 +784,8 @@
   {
    "kind": "data",
    "name": "HAIRS",
-   "html": "purrsuit/src/03_art.js:449",
-   "rust": "src/art.rs:1190",
+   "html": "purrsuit/src/03_art.js:614",
+   "rust": "src/art.rs:1679",
    "rust_symbol": "HAIRS",
    "note": "",
    "status": "ported"
@@ -766,8 +793,8 @@
   {
    "kind": "data",
    "name": "SHIRTS",
-   "html": "purrsuit/src/03_art.js:450",
-   "rust": "src/art.rs:1191",
+   "html": "purrsuit/src/03_art.js:615",
+   "rust": "src/art.rs:1680",
    "rust_symbol": "SHIRTS",
    "note": "",
    "status": "ported"
@@ -775,8 +802,8 @@
   {
    "kind": "data",
    "name": "PANTS",
-   "html": "purrsuit/src/03_art.js:451",
-   "rust": "src/art.rs:1192",
+   "html": "purrsuit/src/03_art.js:616",
+   "rust": "src/art.rs:1681",
    "rust_symbol": "PANTS",
    "note": "",
    "status": "ported"
@@ -784,8 +811,8 @@
   {
    "kind": "data",
    "name": "CAT_LOOKS",
-   "html": "purrsuit/src/03_art.js:630",
-   "rust": "src/art.rs:1802",
+   "html": "purrsuit/src/03_art.js:795",
+   "rust": "src/art.rs:2291",
    "rust_symbol": "CAT_LOOKS",
    "note": "",
    "status": "ported"
@@ -793,8 +820,8 @@
   {
    "kind": "data",
    "name": "CAT",
-   "html": "purrsuit/src/03_art.js:628",
-   "rust": "src/art.rs:1808",
+   "html": "purrsuit/src/03_art.js:793",
+   "rust": "src/art.rs:2297",
    "rust_symbol": "cat_look",
    "note": "",
    "status": "ported"
@@ -812,7 +839,7 @@
    "kind": "data",
    "name": "THEME_COLS",
    "html": "purrsuit/src/07_ui.js:4",
-   "rust": "src/ui.rs:99",
+   "rust": "src/ui.rs:102",
    "rust_symbol": "theme_cols",
    "note": "",
    "status": "ported"
@@ -1025,8 +1052,8 @@
    },
    {
     "path": "purrsuit/purrsuit.html",
-    "bytes": 240994,
-    "sha256": "bff7371c8e3d4a67b73ecfd5460637bae936a8ba8b08b62540b60fae496ff9ff"
+    "bytes": 258783,
+    "sha256": "4ff7b53bd13a1e8c3bbd4fe66862bf8068d322cf1558df68cd6a44ec3b05b612"
    },
    {
     "path": "purrsuit/previews/cute-cat-photo-colors.png",
@@ -1037,6 +1064,11 @@
     "path": "purrsuit/previews/precinct-coat-and-save.png",
     "bytes": 253883,
     "sha256": "f452a460dd06c5cdc7209e1099eba1d7a9987254e9a0cbae8314ac7ee09ed4a0"
+   },
+   {
+    "path": "purrsuit/previews/shop-fronts-html.png",
+    "bytes": 172765,
+    "sha256": "93987c73c67c3b4f14c91122a6d930ece6fa30a46be7a513b74f9ef0ffe678d4"
    },
    {
     "path": "purrsuit/previews/tabby-officer-whiskers.png",
@@ -1055,8 +1087,8 @@
    },
    {
     "path": "purrsuit/src/01_core.js",
-    "bytes": 20271,
-    "sha256": "170f9c8e051ee437cd30e528823c0867756714471b71c84ab31ecd423c030320"
+    "bytes": 21124,
+    "sha256": "0af42352cbdc594c3edf4e87d715010cfe32c8f6bd6da48264702ea9d4f0549c"
    },
    {
     "path": "purrsuit/src/02_world.js",
@@ -1065,8 +1097,8 @@
    },
    {
     "path": "purrsuit/src/03_art.js",
-    "bytes": 56969,
-    "sha256": "3574442f9b31b3c0aabcd7d543355495087001d699f365a9e2a66735b1810187"
+    "bytes": 72965,
+    "sha256": "28aba89e815fe4ae88a382131790b12b0cdd54da379cb7ddf07bae35d7deb1bd"
    },
    {
     "path": "purrsuit/src/04_entities.js",
@@ -1080,13 +1112,13 @@
    },
    {
     "path": "purrsuit/src/06_game.js",
-    "bytes": 68876,
-    "sha256": "9c7a8c5687c7e2bfe7b52c6b91e18d0321d47abeea9f64a8243fe93cf2eb8108"
+    "bytes": 68990,
+    "sha256": "273f3b6be2e6c1f742344035b11b606a26c3bd472dfff42573f225007830480d"
    },
    {
     "path": "purrsuit/src/07_ui.js",
-    "bytes": 22500,
-    "sha256": "ba6ed24bd385e3cfa7629864660dc2d264fcf86f5d21ee61062d7afebf917611"
+    "bytes": 23326,
+    "sha256": "14b7942f19fd0ac98eb00598dac56d742cd37dc9f5399650121bd79595ae2845"
    },
    {
     "path": "purrsuit/src/99_tail.html",
@@ -1108,27 +1140,32 @@
    {
     "path": "purrsuit-rs/Cargo.lock",
     "bytes": 8994,
-    "sha256": "be6deb42799f7c5b567217494be3849be802094b2b578b626a3b5a9cab7062f4"
+    "sha256": "21d6d899cbeeef9451f5c3c7ae7d95d32ea93a6b8104b19af630c054936e722b"
    },
    {
     "path": "purrsuit-rs/Cargo.toml",
     "bytes": 486,
-    "sha256": "a7ff3960e8972fc00a115208139d8cc48f7b6c0ad6b4e97d0c675bd6fbc3b655"
+    "sha256": "02bf279ecd8a332972c71573c4cf01793ec57cebc3eef14167e0ca3f6761ac60"
    },
    {
     "path": "purrsuit-rs/MANIFEST.json",
-    "bytes": 33080,
-    "sha256": "61c0587bf7c37f262ee841b45741ebe566902a4384bb880ba13a815709d09edc"
+    "bytes": 35908,
+    "sha256": "cd752e3d7a44f4a6e1ab919bf96d49ba1cd36bf67caa30c2361788060e217995"
    },
    {
     "path": "purrsuit-rs/MANIFEST.md",
-    "bytes": 17698,
-    "sha256": "5122b421e58579b67aa41ae9b26c0d6e02a955f52fd13c083beec115b21af31b"
+    "bytes": 19536,
+    "sha256": "ec98b296c65b76b3a53cac96c4d4e78b67eb1b9eda6731196fd3aae821908239"
    },
    {
     "path": "purrsuit-rs/README.md",
-    "bytes": 4640,
-    "sha256": "4eb2108de6b9b55b84739a3fb016bebc9489b0c057366a6c25486f72da336ac4"
+    "bytes": 5888,
+    "sha256": "78ad5644096ff680e9fc3fa83c2cb8af92814b80edc9a827bcb802087e0eef6a"
+   },
+   {
+    "path": "purrsuit-rs/RELEASE_NOTES.md",
+    "bytes": 3888,
+    "sha256": "f00020f5bb000b9da14a06395c2fff904256e4b898c9918c65f3e8b36d96f22e"
    },
    {
     "path": "purrsuit-rs/assets/fonts/LilitaOne-Regular.ttf",
@@ -1161,6 +1198,11 @@
     "sha256": "c128addb60ee9f7f8a972e456f5feacc3b65279d8062c667eee1f9295a2e6f7d"
    },
    {
+    "path": "purrsuit-rs/examples/shopshot.rs",
+    "bytes": 1268,
+    "sha256": "32c6fc5722c869e30b5179a755b852d2301f9640bce889ebb25ff33743c7f004"
+   },
+   {
     "path": "purrsuit-rs/screenshots/briefing.png",
     "bytes": 437671,
     "sha256": "b30849c79ff210b9f142b29925b8682c45bb43fa5d411cb3887ee6fa657369de"
@@ -1186,14 +1228,24 @@
     "sha256": "8f630332404aa504786386052fe648aa1f90d5155b9315b1fa24efb656b08429"
    },
    {
+    "path": "purrsuit-rs/screenshots/maple-street-shops.png",
+    "bytes": 761306,
+    "sha256": "898111d05fdf0c096a86a6a6c81a9a30071897cd6fd954f680716d2af0190bcc"
+   },
+   {
+    "path": "purrsuit-rs/screenshots/shop-fronts.png",
+    "bytes": 378084,
+    "sha256": "8ba09630c0f8c04bb296d854c0f0cc2cf04437b21881ca95ef6e1ae01804e4f9"
+   },
+   {
     "path": "purrsuit-rs/screenshots/title.png",
     "bytes": 743025,
     "sha256": "87e1187a6280fe2fc727c10fc04d318da15d884f27d6a8a996de574d571634cf"
    },
    {
     "path": "purrsuit-rs/src/art.rs",
-    "bytes": 80964,
-    "sha256": "781bc31322f0b4cce57227b3177853a8da92351cb05c5c8495b866902360eb29"
+    "bytes": 99375,
+    "sha256": "531837774c114625cb5a4a2d5ee883dc38234e38c6bd3ffdfd9f601267d357ba"
    },
    {
     "path": "purrsuit-rs/src/audio.rs",
@@ -1217,23 +1269,23 @@
    },
    {
     "path": "purrsuit-rs/src/game.rs",
-    "bytes": 109854,
-    "sha256": "3ddb65a1fb01cfc6c1b3bf9a19caeebc970ebafddb44ecf8a62f6e89832ad734"
+    "bytes": 114764,
+    "sha256": "15a77984fc98984b29dced68cce5fffc96aaa1d326e42fb2adc208574ecda4bc"
    },
    {
     "path": "purrsuit-rs/src/input.rs",
-    "bytes": 4873,
-    "sha256": "a91bba2def4d065f59e51cf4f70a58c360e0621cc8c12699b41b6869e3daeb18"
+    "bytes": 9928,
+    "sha256": "a25662fc6d8201329af2cd3691551cc42b34647ba8991e3bfc16784f2dc225bd"
    },
    {
     "path": "purrsuit-rs/src/lib.rs",
-    "bytes": 228,
-    "sha256": "e0c5e8ecb1270a4f857db01365652354de5ea3137f015e4b0d2b16d644dbf3fd"
+    "bytes": 245,
+    "sha256": "f934bcd5d4fb87e3098ab355112ae4f82dd242616ab2ab67b83a8e91ed4d4fdb"
    },
    {
     "path": "purrsuit-rs/src/main.rs",
-    "bytes": 23870,
-    "sha256": "927ede3656eb43e8d4be30b43896f6ed0b16a0605c182c2e29627b14b9dbd1c0"
+    "bytes": 26461,
+    "sha256": "8e8e02dc90c2c4e9583f26c2ffbe8990fb0aaf21cad8dfd14bda8becd8c1c2cc"
    },
    {
     "path": "purrsuit-rs/src/save.rs",
@@ -1241,9 +1293,14 @@
     "sha256": "28d3acd93035e372f49bf5ef923f21a8de47280a8d2d018063716d89ecc2c6ce"
    },
    {
+    "path": "purrsuit-rs/src/sprites.rs",
+    "bytes": 4576,
+    "sha256": "6bdbbda103a388f77926afeb2f027a6f005e25bf9b8e6cf9aff69add72fb040e"
+   },
+   {
     "path": "purrsuit-rs/src/ui.rs",
-    "bytes": 46726,
-    "sha256": "837c18b6992e986340f562ffe2444d9a54befb95f75960d22ebf4ab0c1b9d1e3"
+    "bytes": 47654,
+    "sha256": "1bf9935561a73a3e1fcbf501b87dfb30b6bdbba2b0a2702868cc9bc05a577f5b"
    },
    {
     "path": "purrsuit-rs/src/util.rs",
@@ -1276,14 +1333,19 @@
     "sha256": "894b6c4869b1de476370680efe7601e05b57436ac08a9648278a6f800f1dbe64"
    },
    {
+    "path": "purrsuit-rs/tests/touch.rs",
+    "bytes": 3209,
+    "sha256": "360471b65d0c38a90536bb13435290c9ad299b695627407e9c34419360fd3372"
+   },
+   {
     "path": "purrsuit-rs/tools/js_reference.mjs",
     "bytes": 2191,
     "sha256": "cc51d23f0b0b9397e8b7ae0c927f7a90f0cafb2504386beeb8a3c51dc58668d7"
    },
    {
     "path": "purrsuit-rs/tools/manifest.py",
-    "bytes": 10698,
-    "sha256": "a018e513dde1bd62ed1bd03500a7449fda9d11b0fe36014991b0e3c1943dc3ca"
+    "bytes": 10902,
+    "sha256": "ae29fc0b20d240b8e9189733d7b7edab497925cabfb80077b710fc8ba9292495"
    }
   ]
  }

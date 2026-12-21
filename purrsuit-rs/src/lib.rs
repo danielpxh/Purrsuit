@@ -7,6 +7,7 @@ pub mod fx;
 pub mod game;
 pub mod input;
 pub mod save;
+pub mod sprites;
 pub mod ui;
 pub mod util;
 pub mod world;

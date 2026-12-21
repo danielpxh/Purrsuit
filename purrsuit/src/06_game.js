@@ -645,6 +645,8 @@ class Game {
     if (this.trauma > 0) { const t = this.trauma * this.trauma * 16; sx = (Math.sin(this.time * 71) + Math.sin(this.time * 37)) * 0.5 * t; sy = (Math.cos(this.time * 63) + Math.sin(this.time * 29)) * 0.5 * t; }
     const ox = this.vw / 2 - this.cam.x * z + sx, oy = this.vh / 2 - this.cam.y * z + sy;
     g.setTransform(dpr * z, 0, 0, dpr * z, dpr * ox, dpr * oy);
+    // sprites are pre-drawn a little sharper than the resting zoom, like the city layer
+    Sprites.begin(dpr * this.baseZoom * 1.15);
     // visible world rect
     const vx0 = Math.max(0, Math.floor(this.cam.x - this.vw / 2 / z - 40)), vy0 = Math.max(0, Math.floor(this.cam.y - this.vh / 2 / z - 40));
     const vx1 = Math.min(this.cache.width, Math.ceil(this.cam.x + this.vw / 2 / z + 40)), vy1 = Math.min(this.cache.height, Math.ceil(this.cam.y + this.vh / 2 / z + 40));
@@ -665,11 +667,11 @@ class Game {
       if (it.k === 'h') {
         const h = it.o;
         if ((h.flag === 2 || (eyes && h.guilty)) && h.mode !== 'booked' && h.mode !== 'reform') { ell(g, h.x, h.y, 16, 7); g.strokeStyle = eyes ? '#ff3a5a' : '#ff4a3a'; g.lineWidth = 3; g.stroke(); }
-        if (eyes && h.guilty && h.mode !== 'booked') { g.save(); g.shadowColor = '#ff2a4a'; g.shadowBlur = 18; drawHuman(g, h); g.restore(); }
-        else drawHuman(g, h);
+        if (eyes && h.guilty && h.mode !== 'booked') { g.save(); g.shadowColor = '#ff2a4a'; g.shadowBlur = 18; drawHumanCached(g, h); g.restore(); }
+        else drawHumanCached(g, h);
         if (h.reformed > 0) { h.reformed -= 1 / 60; }
-      } else if (it.k === 'car') { const c = it.o; drawCarBody(g, c.x, c.y, c.ang, c.color, c.type, this.night, c.braking); if (c.honk > 0) { g.font = '14px "Lilita One"'; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3; g.textAlign = 'center'; g.strokeText('HONK!', c.x, c.y - 30); g.fillText('HONK!', c.x, c.y - 30); } }
-      else if (it.k === 'tall') drawTallProp(g, it.o, this);
+      } else if (it.k === 'car') { const c = it.o; drawCarCached(g, c, this.night); if (c.honk > 0) { g.font = '14px "Lilita One"'; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3; g.textAlign = 'center'; g.strokeText('HONK!', c.x, c.y - 30); g.fillText('HONK!', c.x, c.y - 30); } }
+      else if (it.k === 'tall') drawTallPropCached(g, it.o, this);
       else if (it.k === 'pg') drawPigeon(g, it.o, this.time);
       else if (it.k === 'cat') this.drawCatFull(g);
     }

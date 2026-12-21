@@ -186,11 +186,25 @@ const Input = {
   touch: { jx: 0, jy: 0, btn: Object.create(null), tap: Object.create(null) },
   pad: { x: 0, y: 0, btn: [], prev: [] },
   usingTouch: false,
+  // Settings > Controls: 'auto' shows the touch controls after a touch and hides them after
+  // a key press; 'touch' and 'keys' fix the choice. Stored as save.controls (left out for
+  // auto), the same key the desktop build uses.
+  mode: 'auto', lastTouch: false,
+  setMode(m) { this.mode = ['touch', 'keys'].includes(m) ? m : 'auto'; this.refreshMode(); },
+  noteTouch() { this.lastTouch = true; this.refreshMode(); },
+  noteKeys() { this.lastTouch = false; this.refreshMode(); },
+  refreshMode() {
+    const on = this.mode === 'touch' || (this.mode === 'auto' && this.lastTouch);
+    if (!on) { this.touch.jx = this.touch.jy = 0; this.touch.btn = Object.create(null); }
+    this.usingTouch = on;
+    if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('touch', on);
+  },
   init() {
     addEventListener('keydown', e => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (!this.down[e.code]) this.pressed[e.code] = true;
       this.down[e.code] = true;
+      if (this.usingTouch) this.noteKeys();
       Sound.unlock();
     });
     addEventListener('keyup', e => { this.down[e.code] = false; });
@@ -972,7 +986,8 @@ function drawBuilding(g, b, R) {
   const r = mulberry32(b.seed);
   const X = b.x * T, Y = b.y * T, Wd = b.w * T, Hd = b.h * T;
   const fy = Y + Hd - FH; // facade top
-  const wall = b.kind === 'tower' ? '#8ea3b8' : b.kind === 'bank' ? '#e9e2cf' : b.kind === 'jewel' ? '#5b3a7a' : b.kind === 'fish' ? '#3f9a9a' : b.color;
+  const look = (b.kind === 'shop' || b.kind === 'fish') ? SHOP_LOOKS[b.sign] : null;
+  const wall = b.kind === 'tower' ? '#8ea3b8' : b.kind === 'bank' ? '#e9e2cf' : b.kind === 'jewel' ? '#5b3a7a' : b.kind === 'fish' ? '#3f9a9a' : look ? look.wall : b.color;
   // ---- roof
   g.lineJoin = 'round';
   if (b.kind === 'home') {
@@ -987,7 +1002,7 @@ function drawBuilding(g, b, R) {
     rr(g, cx, Y + 10, 12, 14, 2); blob(g, '#9a5a48', 1.5);
     g.fillStyle = '#3a2a2a'; g.fillRect(cx + 2, Y + 12, 8, 4);
   } else {
-    const roofCol = b.kind === 'tower' ? '#6c7380' : b.kind === 'bank' ? '#d8cfb8' : b.kind === 'jewel' ? '#463058' : '#b9b3aa';
+    const roofCol = b.kind === 'tower' ? '#6c7380' : b.kind === 'bank' ? '#d8cfb8' : b.kind === 'jewel' ? '#463058' : look ? look.roof : '#b9b3aa';
     rr(g, X + 1, Y + 1, Wd - 2, Hd - FH - 1, 3); blob(g, shade(wall, -0.2), 2);
     rr(g, X + 6, Y + 6, Wd - 12, Hd - FH - 10, 2); g.fillStyle = roofCol; g.fill();
     g.fillStyle = shade(roofCol, -0.08);
@@ -1001,6 +1016,16 @@ function drawBuilding(g, b, R) {
       for (let i = 0; i < Math.floor(b.w); i++) { rr(g, X + 14 + i * 48, Y + 16, 26, 26, 4); blob(g, '#a9d4ea', 1.5); g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(X + 18 + i * 48, Y + 20); g.lineTo(X + 30 + i * 48, Y + 32); g.stroke(); }
     } else if (b.kind === 'jewel') {
       star(g, X + Wd / 2, Y + (Hd - FH) / 2 + 2, 22, 9, 4); blob(g, '#a7e8ff', 2);
+    } else if (look) {
+      // a board on the roof with a big picture of what the shop sells
+      const rh = Hd - FH, bs = Math.min(Wd - 22, rh - 16, 66), bx = X + Wd / 2, by = Y + rh / 2 + 1;
+      if (Wd >= 2 * T) { const ax = X + 12, ay = Y + 12; rr(g, ax, ay, 24, 18, 3); blob(g, '#d9dde2', 1.5); circ(g, ax + 12, ay + 9, 6); g.fillStyle = '#9aa1aa'; g.fill(); }
+      rr(g, bx - bs / 2 + 2, by - bs / 2 + 4, bs, bs, 9); g.fillStyle = 'rgba(0,0,0,0.18)'; g.fill();
+      rr(g, bx - bs / 2, by - bs / 2, bs, bs, 9); blob(g, look.signBg, 2);
+      rr(g, bx - bs / 2 + 4, by - bs / 2 + 4, bs - 8, bs - 8, 6); g.strokeStyle = look.signFg; g.lineWidth = 1.5; g.stroke();
+      g.save(); g.translate(bx, by); const k = (bs - 12) / 36; g.scale(k, k);
+      drawShopIcon(g, SHOP_GOODS[b.sign] || 'generic');
+      g.restore();
     } else {
       // AC units and vents
       const n = 1 + Math.floor(r() * Math.min(3, b.w));
@@ -1045,32 +1070,186 @@ function drawBuilding(g, b, R) {
     sign(g, X + Wd / 2, fy + 10, 'BANK', '#24346e', '#f2c94c');
   } else {
     // shops: display windows, awning, sign
-    const awn = b.kind === 'jewel' ? '#b48ad9' : b.kind === 'fish' ? '#e8f4f8' : pick(['#e94e4e', '#3b8fd9', '#f2a93b', '#4fb06d', '#c05fd0', '#ef7f3a']);
+    const awn = b.kind === 'jewel' ? '#b48ad9' : b.kind === 'fish' ? '#e8f4f8' : look ? look.awn : pick(['#e94e4e', '#3b8fd9', '#f2a93b', '#4fb06d', '#c05fd0', '#ef7f3a']);
     for (let k = 0; k < b.w; k++) {
       const cx = X + k * T + T / 2; if (Math.abs(cx - doorX) < 2) continue;
-      rr(g, cx - 19, fy + 22, 38, 26, 2); blob(g, b.kind === 'jewel' ? '#2b1d3a' : '#bfe3f2', 1.5);
+      rr(g, cx - 19, fy + 22, 38, 26, 2); blob(g, b.kind === 'jewel' ? '#2b1d3a' : look ? look.win : '#bfe3f2', 1.5);
       // goods in window: shops show what they sell
       if (b.kind === 'jewel') { for (let i = 0; i < 3; i++) { star(g, cx - 10 + i * 10, fy + 36, 4, 1.6, 4); g.fillStyle = pick(['#a7e8ff', '#ffd1f0', '#fff3a6']); g.fill(); } }
       else drawShopGoods(g, SHOP_GOODS[b.sign] || 'generic', cx, fy + 35, k);
     }
     rr(g, doorX - 11, fy + 22, 22, FH - 24, 2); blob(g, '#9fd2ea', 1.5); g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(doorX - 7, fy + 27, 14, 12);
     // awning
-    g.save(); rr(g, X + 4, fy + 12, Wd - 8, 10, 2); g.clip();
-    for (let xx = X + 4, i = 0; xx < X + Wd; xx += 10, i++) { g.fillStyle = i % 2 ? '#ffffff' : awn; g.fillRect(xx, fy + 12, 10, 10); }
-    g.restore(); rr(g, X + 4, fy + 12, Wd - 8, 10, 2); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
-    for (let xx = X + 9; xx < X + Wd - 4; xx += 10) { g.beginPath(); g.arc(xx, fy + 22, 5, 0, Math.PI); g.fillStyle = awn; g.fill(); g.stroke(); }
-    const sc = b.kind === 'jewel' ? ['#2b1d3a', '#ffd1f0'] : b.kind === 'fish' ? ['#1f5f7a', '#ffffff'] : ['#fffaf0', INK];
+    drawAwning(g, X, fy, Wd, look ? look.style : 'stripe', awn, look ? look.awn2 : '#ffffff');
+    const sc = b.kind === 'jewel' ? ['#2b1d3a', '#ffd1f0'] : b.kind === 'fish' ? ['#1f5f7a', '#ffffff'] : look ? [look.signBg, look.signFg] : ['#fffaf0', INK];
     sign(g, X + Wd / 2, fy + 1, b.sign || 'SHOP', sc[0], sc[1]);
     if (b.kind === 'fish') { drawFish(g, X + Wd / 2 + 34, fy + 2, 0.8, '#ff8c5a'); }
   }
 }
 const SHOP_GOODS = { CAFE: 'coffee', BAKERY: 'bread', FLOWERS: 'flower', TOYS: 'toy', BOOKS: 'book', GROCER: 'veg', DELI: 'deli', PHARMACY: 'pill', ARCADE: 'arcade', HATS: 'hat', RECORDS: 'record', YARN: 'yarn', NOODLES: 'bowl', BIKES: 'wheel', PIZZA: 'pizza', TEA: 'teacup', FISH: 'fishgoods', BANK: 'coin' };
+// How each kind of shop looks from the street. Kept in step with shop_look() in art.rs.
+const SHOP_LOOKS = {};
+for (const [name, wall, roof, awn, awn2, style, signBg, signFg, win] of [
+  ['CAFE', '#7a5038', '#a89584', '#4a3022', '#ead6b4', 'stripe', '#3d2a1e', '#f3d9a8', '#f6d9a4'],
+  ['BAKERY', '#f3e2c4', '#c9b8a2', '#f29bb5', '#ffffff', 'stripe', '#fff4e0', '#b0662a', '#fff1d6'],
+  ['FLOWERS', '#a8d68f', '#a9b39a', '#ff8fb1', '#ffffff', 'solid', '#4b8a3a', '#ffffff', '#e9f7e1'],
+  ['TOYS', '#f2d17a', '#c2b7a0', '#e94e4e', '#ffffff', 'rainbow', '#e94e4e', '#ffffff', '#fff6c9'],
+  ['BOOKS', '#3f6b52', '#9da59c', '#2b4a3a', '#f6efd9', 'canopy', '#f6efd9', '#2b4a3a', '#f2e2c0'],
+  ['GROCER', '#d9b38c', '#b7b09a', '#4fb06d', '#ffffff', 'stripe', '#ffffff', '#2f7a3f', '#e6f4da'],
+  ['DELI', '#b8443a', '#b3a69c', '#8a2f2a', '#f6e7c1', 'stripe', '#f6e7c1', '#8a2f2a', '#fbeed2'],
+  ['PHARMACY', '#eef3f4', '#c3c9cc', '#3aa86b', '#ffffff', 'canopy', '#3aa86b', '#ffffff', '#eef8ff'],
+  ['ARCADE', '#2b2f6e', '#55587a', '#ff4fa3', '#7ae8ff', 'canopy', '#1a1a3a', '#7ae8ff', '#241f4a'],
+  ['HATS', '#b79ad6', '#b4abbd', '#3a5ac0', '#f2c94c', 'solid', '#fffaf0', '#3a5ac0', '#efe6fb'],
+  ['RECORDS', '#34343f', '#7d7d86', '#e8483a', '#222222', 'stripe', '#e8483a', '#ffffff', '#f2d0c0'],
+  ['YARN', '#e9a3b8', '#c7b2b8', '#7ac3d9', '#ffffff', 'solid', '#ffffff', '#c0507a', '#fdeef3'],
+  ['NOODLES', '#d94a3a', '#a89a92', '#2b2b2b', '#ffd23f', 'canopy', '#2b2b2b', '#ffd23f', '#fff1d0'],
+  ['BIKES', '#8fc9c0', '#a9b5b3', '#f2a93b', '#2b2b2b', 'stripe', '#f2a93b', '#2b2b2b', '#e1f2f0'],
+  ['PIZZA', '#ece2cc', '#bdb4a2', '#3b8a3f', '#e8483a', 'stripe', '#3b8a3f', '#ffffff', '#fff0d0'],
+  ['TEA', '#c7d9a0', '#aab39a', '#6d9a4a', '#ffffff', 'solid', '#fffaf0', '#4f7a3a', '#f4f8e4'],
+  ['FISH', '#3f9a9a', '#a9b5b5', '#e8f4f8', '#ffffff', 'stripe', '#1f5f7a', '#ffffff', '#d8eef5'],
+]) SHOP_LOOKS[name] = { wall, roof, awn, awn2, style, signBg, signFg, win };
+
+// The shop awning: 'stripe' alternates two colours, 'solid' is one colour with a trim,
+// 'canopy' is a flat box with no scallops, 'rainbow' cycles colours.
+function drawAwning(g, X, fy, Wd, style, awn, awn2) {
+  const RAINBOW = ['#e94e4e', '#f2c94c', '#3b8fd9', '#4fb06d'];
+  if (style === 'canopy') {
+    rr(g, X + 4, fy + 11, Wd - 8, 12, 2); blob(g, awn, 1.5);
+    g.fillStyle = awn2; g.fillRect(X + 6, fy + 19, Wd - 12, 2);
+    g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(X + 6, fy + 13, Wd - 12, 2);
+    return;
+  }
+  g.save(); rr(g, X + 4, fy + 12, Wd - 8, 10, 2); g.clip();
+  for (let xx = X + 4, i = 0; xx < X + Wd; xx += 10, i++) { g.fillStyle = style === 'solid' ? awn : style === 'rainbow' ? RAINBOW[i % 4] : i % 2 ? awn2 : awn; g.fillRect(xx, fy + 12, 10, 10); }
+  g.restore(); rr(g, X + 4, fy + 12, Wd - 8, 10, 2); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
+  for (let xx = X + 9, i = 0; xx < X + Wd - 4; xx += 10, i++) { g.beginPath(); g.arc(xx, fy + 22, 5, 0, Math.PI); g.fillStyle = style === 'solid' ? awn2 : style === 'rainbow' ? RAINBOW[i % 4] : awn; g.fill(); g.stroke(); }
+}
+
+// One big picture of what a shop sells, for the board on its roof. Drawn around (0, 0)
+// in a box about 34 px across; the caller translates and scales.
+function drawShopIcon(g, kind) {
+  const PI = Math.PI;
+  g.lineCap = 'round';
+  switch (kind) {
+    case 'coffee': // steaming cup with a coffee bean
+      g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+      for (let i = 0; i < 2; i++) { const x = -7 + i * 7; g.beginPath(); g.moveTo(x, -9); g.quadraticCurveTo(x - 3, -12.5, x, -15); g.quadraticCurveTo(x + 3, -17.5, x, -20); g.stroke(); }
+      g.beginPath(); g.arc(9, 1, 5, -PI / 2, PI / 2); g.strokeStyle = INK; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.stroke();
+      rr(g, -12, -7, 21, 18, 5); blob(g, '#ffffff', 1.6);
+      ell(g, -1.5, -6, 9, 2.6); blob(g, '#6b4226', 1.2);
+      ell(g, 11, 12, 4.2, 5.6, 0.6); blob(g, '#8a5530', 1.2);
+      g.beginPath(); g.moveTo(8.5, 8.5); g.quadraticCurveTo(11.5, 12, 13.5, 15.5); g.strokeStyle = '#2b1a10'; g.lineWidth = 1.2; g.stroke();
+      break;
+    case 'bread':
+      ell(g, 0, 2, 15, 9, -0.15); blob(g, '#d9954a', 1.6);
+      ell(g, -1, 0, 11, 5, -0.15); g.fillStyle = '#e8b06a'; g.fill();
+      g.strokeStyle = '#9a5a22'; g.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) { const x = -8 + i * 7; g.beginPath(); g.moveTo(x - 2, 4); g.lineTo(x + 3, -3); g.stroke(); }
+      break;
+    case 'flower':
+      g.strokeStyle = '#3f7a30'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 2); g.lineTo(0, 16); g.stroke();
+      ell(g, 5, 11, 5, 2.4, -0.5); blob(g, '#5fa35a', 1);
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - PI / 2; circ(g, Math.cos(a) * 7, -4 + Math.sin(a) * 7, 5); blob(g, '#ff8fb1', 1.2); }
+      circ(g, 0, -4, 4); blob(g, '#ffd24a', 1.2);
+      break;
+    case 'toy': // teddy bear head
+      for (const sx of [-1, 1]) { circ(g, sx * 9, -8, 5); blob(g, '#b97a4a', 1.4); circ(g, sx * 9, -8, 2.4); g.fillStyle = '#e8c8a0'; g.fill(); }
+      circ(g, 0, 1, 11.5); blob(g, '#c98a5a', 1.6);
+      ell(g, 0, 5, 5.5, 4); blob(g, '#f0d8b4', 1);
+      circ(g, 0, 3, 1.6); g.fillStyle = INK; g.fill(); circ(g, -4.5, -2, 1.5); g.fill(); circ(g, 4.5, -2, 1.5); g.fill();
+      g.beginPath(); g.moveTo(-6, 12); g.lineTo(0, 9); g.lineTo(6, 12); g.lineTo(6, 15); g.lineTo(0, 12); g.lineTo(-6, 15); g.closePath(); blob(g, '#e94e4e', 1);
+      break;
+    case 'book': // open book
+      for (const sx of [-1, 1]) {
+        g.beginPath(); g.moveTo(0, -8); g.quadraticCurveTo(sx * 8, -12, sx * 15, -10); g.lineTo(sx * 15, 9); g.quadraticCurveTo(sx * 8, 7, 0, 11); g.closePath(); blob(g, '#fffaf0', 1.5);
+        g.strokeStyle = '#9a8f7a'; g.lineWidth = 1;
+        for (let i = 0; i < 3; i++) { const y = -5 + i * 4.5; g.beginPath(); g.moveTo(sx * 3, y); g.lineTo(sx * 12, y - 1); g.stroke(); }
+      }
+      g.beginPath(); g.moveTo(-16, 9); g.quadraticCurveTo(-8, 8, 0, 13); g.quadraticCurveTo(8, 8, 16, 9); g.strokeStyle = '#b3384a'; g.lineWidth = 3; g.stroke();
+      break;
+    case 'veg': // apple and carrot
+      g.beginPath(); g.moveTo(6, 14); g.lineTo(16, -6); g.lineTo(10, -8); g.closePath(); blob(g, '#f28a2e', 1.3);
+      ell(g, 15, -10, 2, 4.5, 0.4); blob(g, '#5fa35a', 1);
+      circ(g, -4, 2, 11); blob(g, '#e8482e', 1.6);
+      circ(g, -8, -2, 3); g.fillStyle = 'rgba(255,255,255,0.45)'; g.fill();
+      g.strokeStyle = '#6b4226'; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -8); g.lineTo(-3, -13); g.stroke();
+      ell(g, 1, -12, 4.5, 2.2, -0.4); blob(g, '#5fa35a', 1);
+      break;
+    case 'deli': // cheese wedge and a salami
+      ell(g, 7, 6, 8, 6); blob(g, '#c0504a', 1.4);
+      g.fillStyle = '#f0c0b0'; for (const [x, y] of [[4, 4], [9, 7], [6, 9]]) { circ(g, x, y, 1.3); g.fill(); }
+      g.beginPath(); g.moveTo(-15, 8); g.lineTo(5, 8); g.lineTo(5, -2); g.lineTo(-15, -10); g.closePath(); blob(g, '#f2c14e', 1.6);
+      g.fillStyle = '#d9a53b'; for (const [x, y, r] of [[-9, -2, 2.2], [-2, 3, 1.8], [-11, 4, 1.4], [1, -1.5, 1.3]]) { circ(g, x, y, r); g.fill(); }
+      break;
+    case 'pill':
+      g.beginPath(); g.moveTo(-5, -14); g.lineTo(5, -14); g.lineTo(5, -5); g.lineTo(14, -5); g.lineTo(14, 5); g.lineTo(5, 5); g.lineTo(5, 14); g.lineTo(-5, 14); g.lineTo(-5, 5); g.lineTo(-14, 5); g.lineTo(-14, -5); g.lineTo(-5, -5); g.closePath(); blob(g, '#ffffff', 1.6);
+      break;
+    case 'arcade':
+      rr(g, -14, 2, 28, 12, 4); blob(g, '#ff4fa3', 1.6);
+      g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(-5, 6); g.lineTo(-5, -8); g.stroke();
+      circ(g, -5, -9, 5.5); blob(g, '#e8483a', 1.4);
+      circ(g, 5, 7, 2.6); blob(g, '#ffd23f', 1); circ(g, 10.5, 7, 2.6); blob(g, '#7ae8ff', 1);
+      break;
+    case 'hat':
+      ell(g, 0, 10, 16, 4.5); blob(g, '#2b2b3a', 1.6);
+      rr(g, -9, -14, 18, 24, 3); blob(g, '#2b2b3a', 1.6);
+      g.fillStyle = '#3a5ac0'; g.fillRect(-8, 3, 16, 4.5);
+      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(-6, -12, 3, 14);
+      break;
+    case 'record':
+      circ(g, 0, 0, 15); blob(g, '#1e1e24', 1.6);
+      g.strokeStyle = '#3d3d48'; g.lineWidth = 1; for (const r of [12, 9.5, 7]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+      circ(g, 0, 0, 5); blob(g, '#e8483a', 1); circ(g, 0, 0, 1.2); g.fillStyle = INK; g.fill();
+      break;
+    case 'yarn':
+      limb(g, 4, -16, -10, 14, 2, '#d9a53b');
+      circ(g, 0, 1, 12); blob(g, '#e8706a', 1.6);
+      g.strokeStyle = '#b8443a'; g.lineWidth = 1.3; for (const [a0, a1, r] of [[0.3, 2.6, 8], [3.4, 5.6, 6], [4.6, 7.2, 10]]) { g.beginPath(); g.arc(0, 1, r, a0, a1); g.stroke(); }
+      limb(g, -6, -16, 10, 14, 2, '#d9a53b');
+      g.beginPath(); g.moveTo(10, 9); g.quadraticCurveTo(16, 14, 12, 17); g.strokeStyle = '#e8706a'; g.lineWidth = 1.6; g.stroke();
+      break;
+    case 'bowl':
+      limb(g, -4, -4, 10, -17, 1.6, '#c08a5a'); limb(g, 0, -3, 15, -13, 1.6, '#c08a5a');
+      ell(g, 0, -1, 15, 4); blob(g, '#f7e3a8', 1.4);
+      g.strokeStyle = '#e8b84a'; g.lineWidth = 1.4; for (let i = 0; i < 3; i++) { const x = -9 + i * 6; g.beginPath(); g.moveTo(x, -3); g.quadraticCurveTo(x + 2, 0, x + 4, -2); g.stroke(); }
+      g.beginPath(); g.moveTo(-15, -1); g.quadraticCurveTo(-14, 13, 0, 13); g.quadraticCurveTo(14, 13, 15, -1); g.closePath(); blob(g, '#e8604a', 1.6);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-10, 5); g.lineTo(10, 5); g.stroke();
+      break;
+    case 'wheel':
+      for (const x of [-9, 9]) { circ(g, x, 5, 7.5); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); circ(g, x, 5, 1.5); g.fillStyle = INK; g.fill(); }
+      g.strokeStyle = '#2f7a8a'; g.lineWidth = 2.4; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(-9, 5); g.lineTo(-2, -5); g.lineTo(7, -5); g.lineTo(9, 5); g.moveTo(-2, -5); g.lineTo(1, 5); g.lineTo(7, -5); g.stroke();
+      g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -9); g.lineTo(1, -9); g.moveTo(6, -10); g.lineTo(9, -10); g.stroke();
+      break;
+    case 'pizza':
+      circ(g, 0, 0, 15); blob(g, '#d9954a', 1.6);
+      circ(g, 0, 0, 12); g.fillStyle = '#f2c14e'; g.fill();
+      g.fillStyle = '#d9443a'; for (const [x, y] of [[-5, -5], [5, -6], [6, 4], [-6, 5], [0, 0]]) { circ(g, x, y, 2.4); g.fill(); }
+      g.strokeStyle = '#b8742e'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.moveTo(0, -12); g.lineTo(0, 12); g.stroke();
+      break;
+    case 'teacup': // teapot
+      g.beginPath(); g.moveTo(10, 2); g.quadraticCurveTo(16, 0, 17, -7); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.stroke();
+      g.beginPath(); g.arc(-12, 3, 5, PI / 2, PI * 1.5); g.strokeStyle = INK; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.stroke();
+      ell(g, 0, 4, 12, 10); blob(g, '#ffffff', 1.6);
+      g.fillStyle = '#6d9a4a'; g.fillRect(-11, 3, 22, 3);
+      ell(g, 0, -6, 6, 2.2); blob(g, '#f2f2f2', 1.2);
+      circ(g, 0, -9, 2); blob(g, '#6d9a4a', 1);
+      break;
+    case 'fishgoods': drawFish(g, 2, 0, 1.6, '#ff8c5a'); break;
+    default: star(g, 0, 0, 14, 6, 5); blob(g, '#f2c94c', 1.6);
+  }
+  g.lineCap = 'butt';
+}
 function drawShopGoods(g, kind, cx, cy, seed) {
   const r = mulberry32(seed * 977 + (kind.length * 31));
   switch (kind) {
-    case 'coffee': // coffee beans and a cup
-      for (let i = 0; i < 3; i++) { const x = cx - 10 + i * 10; ell(g, x, cy + 2, 3.6, 4.6, 0.5); g.fillStyle = '#6b4226'; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.9; g.stroke(); g.beginPath(); g.moveTo(x - 2.5, cy - 1); g.quadraticCurveTo(x, cy + 2, x + 2.5, cy + 5); g.strokeStyle = '#2b1a10'; g.lineWidth = 1; g.stroke(); }
-      rr(g, cx + 14, cy - 2, 7, 9, 2); blob(g, '#ffffff', 1); return;
+    case 'coffee': // a sack of beans and a steaming cup
+      g.beginPath(); g.moveTo(cx - 15, cy + 9); g.lineTo(cx - 13, cy - 3); g.quadraticCurveTo(cx - 8, cy - 7, cx - 3, cy - 3); g.lineTo(cx - 1, cy + 9); g.closePath(); blob(g, '#c9a46a', 1.2);
+      g.fillStyle = '#5a3520'; for (const [x, y] of [[-11, -3], [-8, -4.5], [-5, -3], [-9.5, -1], [-6.5, -1]]) { ell(g, cx + x, cy + y, 1.6, 2.1, 0.5); g.fill(); }
+      g.strokeStyle = '#8a6a3a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(cx - 12, cy + 3); g.lineTo(cx - 4, cy + 3); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + 6, cy - 2); g.quadraticCurveTo(cx + 4, cy - 5, cx + 6, cy - 8); g.moveTo(cx + 10, cy - 2); g.quadraticCurveTo(cx + 8, cy - 5, cx + 10, cy - 8); g.stroke();
+      rr(g, cx + 3, cy - 1, 11, 9, 2.5); blob(g, '#ffffff', 1); g.fillStyle = '#6b4226'; g.fillRect(cx + 4.5, cy - 0.5, 8, 2);
+      g.beginPath(); g.arc(cx + 14, cy + 3, 2.4, -1.4, 1.4); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); return;
     case 'bread': // loaves
       for (let i = 0; i < 2; i++) { ell(g, cx - 6 + i * 12, cy + 3, 6, 4); blob(g, '#d9954a', 1.2); g.strokeStyle = '#a8662a'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 9 + i * 12, cy + 1); g.lineTo(cx - 3 + i * 12, cy - 1); g.stroke(); }
       return;
@@ -1638,6 +1817,68 @@ function drawPortrait(canvas, look, role) {
   g.clearRect(0, 0, W, H);
   const h = { x: W / 2, y: H - 8, look, face: 'down', spd: 0, phase: 0, mode: 'walk', role, angry: role !== 'civ', carry: role === 'shoplifter' ? 'sack' : role === 'fish' ? 'fish' : role === 'pickpocket' ? 'wallet' : null, hasSnack: role === 'litter' };
   drawHuman(g, h, (H - 12) / 48);
+}
+
+/* ---------- pre-drawn sprite cache ----------
+   People, cars, trees, lamps and traffic lights are dozens of vector paths each. Each
+   distinct pose is drawn once into a small canvas at the resolution the screen needs and
+   copied on later frames, which keeps phones at 60 fps. The art routines are unchanged;
+   the cache calls them. Keys hold everything that changes the picture, with the walk phase
+   rounded to 12 steps. Matches src/sprites.rs in the desktop build. */
+const Sprites = {
+  scale: 1, map: new Map(), bytes: 0, frame: 0, enabled: true, hits: 0, misses: 0,
+  BUDGET: 32 * 1024 * 1024,
+  begin(scale) {
+    const s = clamp(Math.ceil(scale * 4) / 4, 0.5, 4);
+    if (s !== this.scale) { this.clear(); this.scale = s; }
+    this.frame++;
+    if (this.bytes > this.BUDGET) this.evict();
+  },
+  clear() { this.map.clear(); this.bytes = 0; },
+  evict() { // drop the least recently used half
+    const ages = [...this.map.values()].map(e => e.used).sort((a, b) => a - b), cut = ages[ages.length >> 1];
+    for (const [k, e] of this.map) if (e.used <= cut) { this.map.delete(k); this.bytes -= e.c.width * e.c.height * 4; }
+  },
+  // draw sprite `key` with its anchor at (ax, ay); (x0, y0, w, h) is its box in world units
+  // around the anchor and draw(g) paints it with the anchor at the origin
+  blit(g, key, x0, y0, w, h, ax, ay, draw) {
+    if (!this.enabled) { g.save(); g.translate(ax, ay); draw(g); g.restore(); return; }
+    const s = this.scale;
+    let e = this.map.get(key);
+    if (e) this.hits++;
+    else {
+      this.misses++;
+      const px0 = Math.floor(x0 * s), py0 = Math.floor(y0 * s);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil((x0 + w) * s) - px0); c.height = Math.max(1, Math.ceil((y0 + h) * s) - py0);
+      const cg = c.getContext('2d'); cg.setTransform(s, 0, 0, s, -px0, -py0); draw(cg);
+      e = { c, x0: px0 / s, y0: py0 / s, used: 0 };
+      this.map.set(key, e); this.bytes += c.width * c.height * 4;
+    }
+    e.used = this.frame;
+    g.drawImage(e.c, ax + e.x0, ay + e.y0, e.c.width / s, e.c.height / s);
+  },
+};
+function humanSpriteKey(h) {
+  const moving = h.spd > 6 && h.mode !== 'booked';
+  const step = moving ? Math.round(((h.phase || 0) % TAU + TAU) % TAU / TAU * 12) % 12 : -1;
+  return `h${h.id}|${h.role}|${h.face}|${step}|${h.mode}|${h.carry || ''}|${h.hasSnack ? 1 : 0}|${h.angry ? 1 : 0}|${h.shocked > 0 ? 1 : 0}|${h.happy ? 1 : 0}|${Math.round((h.glance || 0) * 4)}|${Math.round((h.hop || 0) * 2)}`;
+}
+function drawHumanCached(g, h) {
+  const lift = Math.max(0, h.hop || 0) * 1.1;
+  Sprites.blit(g, humanSpriteKey(h), -34, -86 - lift, 68, 100 + lift, h.x, h.y, c => { c.translate(-h.x, -h.y); drawHuman(c, h); });
+}
+function drawCarCached(g, car, night) {
+  g.save(); g.translate(car.x, car.y); g.rotate(car.ang);
+  Sprites.blit(g, `car|${car.color}|${car.type}|${night ? 1 : 0}|${car.braking ? 1 : 0}`, -52, -26, 104, 56, 0, 0, c => drawCarBody(c, 0, 0, 0, car.color, car.type, night, car.braking));
+  g.restore();
+}
+function drawTallPropCached(g, p, game) {
+  let key, b;
+  if (p.t === 'tree') { const s = p.size; key = `tree|${s}|${p.hue}|${game && game.world ? game.world.themeName : ''}`; b = [-30 * s - 4, -60 * s - 6, 60 * s + 8, 60 * s + 10]; }
+  else if (p.t === 'lamp') { key = `lamp|${game && game.night ? 1 : 0}`; b = [-12, -64, 24, 70]; }
+  else { key = `tall|${p.t}|${game ? game.lightState(p.axis) : 'g'}`; b = [-10, -64, 20, 70]; }
+  Sprites.blit(g, key, b[0], b[1], b[2], b[3], p.x, p.y, c => { c.translate(-p.x, -p.y); drawTallProp(c, p, game); });
 }
 
 /* ============ ENTITIES ============ */
@@ -2978,6 +3219,8 @@ class Game {
     if (this.trauma > 0) { const t = this.trauma * this.trauma * 16; sx = (Math.sin(this.time * 71) + Math.sin(this.time * 37)) * 0.5 * t; sy = (Math.cos(this.time * 63) + Math.sin(this.time * 29)) * 0.5 * t; }
     const ox = this.vw / 2 - this.cam.x * z + sx, oy = this.vh / 2 - this.cam.y * z + sy;
     g.setTransform(dpr * z, 0, 0, dpr * z, dpr * ox, dpr * oy);
+    // sprites are pre-drawn a little sharper than the resting zoom, like the city layer
+    Sprites.begin(dpr * this.baseZoom * 1.15);
     // visible world rect
     const vx0 = Math.max(0, Math.floor(this.cam.x - this.vw / 2 / z - 40)), vy0 = Math.max(0, Math.floor(this.cam.y - this.vh / 2 / z - 40));
     const vx1 = Math.min(this.cache.width, Math.ceil(this.cam.x + this.vw / 2 / z + 40)), vy1 = Math.min(this.cache.height, Math.ceil(this.cam.y + this.vh / 2 / z + 40));
@@ -2998,11 +3241,11 @@ class Game {
       if (it.k === 'h') {
         const h = it.o;
         if ((h.flag === 2 || (eyes && h.guilty)) && h.mode !== 'booked' && h.mode !== 'reform') { ell(g, h.x, h.y, 16, 7); g.strokeStyle = eyes ? '#ff3a5a' : '#ff4a3a'; g.lineWidth = 3; g.stroke(); }
-        if (eyes && h.guilty && h.mode !== 'booked') { g.save(); g.shadowColor = '#ff2a4a'; g.shadowBlur = 18; drawHuman(g, h); g.restore(); }
-        else drawHuman(g, h);
+        if (eyes && h.guilty && h.mode !== 'booked') { g.save(); g.shadowColor = '#ff2a4a'; g.shadowBlur = 18; drawHumanCached(g, h); g.restore(); }
+        else drawHumanCached(g, h);
         if (h.reformed > 0) { h.reformed -= 1 / 60; }
-      } else if (it.k === 'car') { const c = it.o; drawCarBody(g, c.x, c.y, c.ang, c.color, c.type, this.night, c.braking); if (c.honk > 0) { g.font = '14px "Lilita One"'; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3; g.textAlign = 'center'; g.strokeText('HONK!', c.x, c.y - 30); g.fillText('HONK!', c.x, c.y - 30); } }
-      else if (it.k === 'tall') drawTallProp(g, it.o, this);
+      } else if (it.k === 'car') { const c = it.o; drawCarCached(g, c, this.night); if (c.honk > 0) { g.font = '14px "Lilita One"'; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3; g.textAlign = 'center'; g.strokeText('HONK!', c.x, c.y - 30); g.fillText('HONK!', c.x, c.y - 30); } }
+      else if (it.k === 'tall') drawTallPropCached(g, it.o, this);
       else if (it.k === 'pg') drawPigeon(g, it.o, this.time);
       else if (it.k === 'cat') this.drawCatFull(g);
     }
@@ -3472,13 +3715,19 @@ const UI = {
         const box = document.getElementById('savecode');
         const data = decodeSave(box.value);
         if (!data) { this.msg('That code did not work. Check it and try again.'); Sound.play('wrong'); break; }
-        const d = defaultSave(); g.save = Object.assign(d, data); g.save.upg = Object.assign(d.upg, data.upg || {}); setCatLook(g.save.look || 'tabby'); g.persist(); Sound.play('uiok'); this.show('shop'); this.msg('Progress loaded on this device.');
+        const d = defaultSave(); g.save = Object.assign(d, data); g.save.upg = Object.assign(d.upg, data.upg || {}); setCatLook(g.save.look || 'tabby'); Input.setMode(g.save.controls); g.persist(); Sound.play('uiok'); this.show('shop'); this.msg('Progress loaded on this device.');
         break;
       }
       case 'sound': g.save.sound = !g.save.sound; Sound.setEnabled(g.save.sound); g.persist(); this.show(this.cur); break;
       case 'music': g.save.music = !g.save.music; Sound.setMusic(g.save.music); g.persist(); this.show(this.cur); break;
       case 'shake': g.save.shake = !g.save.shake; g.persist(); this.show(this.cur); break;
-      case 'reset': if (this.confirmReset) { g.save = defaultSave(); g.persist(); this.confirmReset = false; this.show('title'); } else { this.confirmReset = true; this.show('shop'); } break;
+      case 'controls': {
+        const m = { auto: 'touch', touch: 'keys', keys: 'auto' }[Input.mode] || 'auto';
+        if (m === 'auto') delete g.save.controls; else g.save.controls = m;
+        g.persist(); Input.setMode(m);
+        this.show(this.cur); break;
+      }
+      case 'reset': if (this.confirmReset) { g.save = defaultSave(); Input.setMode('auto'); g.persist(); this.confirmReset = false; this.show('title'); } else { this.confirmReset = true; this.show('shop'); } break;
     }
   },
   msg(t) { const el = document.getElementById('savemsg'); if (el) el.textContent = t; },
@@ -3494,7 +3743,8 @@ const UI = {
     return `<div class="toggles">
       <button class="chip" data-act="sound" aria-pressed="${s.sound}">Sound ${s.sound ? 'on' : 'off'}</button>
       <button class="chip" data-act="music" aria-pressed="${s.music}">Music ${s.music ? 'on' : 'off'}</button>
-      <button class="chip" data-act="shake" aria-pressed="${s.shake}">Screen shake ${s.shake ? 'on' : 'off'}</button></div>`;
+      <button class="chip" data-act="shake" aria-pressed="${s.shake}">Screen shake ${s.shake ? 'on' : 'off'}</button>
+      <button class="chip" data-act="controls" title="Auto shows touch controls after you touch the screen">Controls: ${{ auto: 'Auto', touch: 'Touch', keys: 'Keyboard' }[Input.mode]}</button></div>`;
   },
   title() {
     const s = this.g.save, total = s.stars.reduce((a, b) => a + b, 0);
@@ -3681,11 +3931,11 @@ const Touch = {
       knob.style.transform = `translate(${dx}px,${dy}px)`;
       Input.touch.jx = Math.abs(dx) < 6 ? 0 : dx / R; Input.touch.jy = Math.abs(dy) < 6 ? 0 : dy / R;
     };
-    const enable = () => { if (!Input.usingTouch) { Input.usingTouch = true; document.body.classList.add('touch'); } };
+    const enable = () => { if (!Input.lastTouch || !Input.usingTouch) Input.noteTouch(); };
     addEventListener('touchstart', enable, { passive: true });
     root.addEventListener('touchstart', e => {
       enable(); Sound.unlock();
-      if (game.state !== 'play') return;
+      if (game.state !== 'play' || !Input.usingTouch) return;
       for (const t of e.changedTouches) {
         const b = t.target.closest && t.target.closest('[data-b]');
         if (b) { const n = b.dataset.b; Input.touch.btn[n] = true; Input.touch.tap[n] = true; b.classList.add('down'); if (game.qte) game.tapAny = true; continue; }
@@ -3710,8 +3960,11 @@ const Touch = {
       root.querySelectorAll('[data-b]').forEach(b => { if (!held.has(b.dataset.b)) { Input.touch.btn[b.dataset.b] = false; b.classList.remove('down'); } });
     };
     root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
-    // mouse clicks on the clock-out pill for desktop users too
-    document.getElementById('cv').addEventListener('click', e => { const cb = game.clockBtn; if (game.state === 'play' && game.quotaMet && cb && e.clientX > cb.x && e.clientX < cb.x + cb.w && e.clientY > cb.y && e.clientY < cb.y + cb.h) Input.touch.tap.clockout = true; });
+    // mouse clicks on the clock-out pill for desktop users too (also through the touch
+    // layer when touch controls are switched on by hand)
+    const clockClick = e => { const cb = game.clockBtn; if (game.state === 'play' && game.quotaMet && cb && e.clientX > cb.x && e.clientX < cb.x + cb.w && e.clientY > cb.y && e.clientY < cb.y + cb.h) Input.touch.tap.clockout = true; };
+    document.getElementById('cv').addEventListener('click', clockClick);
+    root.addEventListener('click', e => { if (e.target === root) clockClick(e); else if (e.target.id === 'tpause' && e.detail) Input.touch.tap.pause = true; });
   }
 };
 
@@ -3722,7 +3975,7 @@ async function boot(data) {
   const game = new Game(cv); GAME = game;
   game.loadSave(data || {});
   setCatLook(game.save.look || 'tabby');
-  Input.init(); UI.init(game); Touch.init(game);
+  Input.init(); Input.setMode(game.save.controls); UI.init(game); Touch.init(game);
   try { await Promise.race([Promise.all([document.fonts.load('20px "Lilita One"'), document.fonts.load('700 14px Nunito')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
   game.buildWorld(SHIFTS[0], 99); game.state = 'title';
   document.getElementById('loading').remove();

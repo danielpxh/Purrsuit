@@ -46,10 +46,12 @@ struct Opts {
     shot: Option<String>,
     size: (u32, u32),
     menu: Option<String>,
+    /// force the on-screen touch controls (for screenshots and tests)
+    touch: bool,
 }
 
 fn parse_args() -> Opts {
-    let mut o = Opts { shift: None, autoplay: false, frames: None, shot: None, size: (1280, 720), menu: None };
+    let mut o = Opts { shift: None, autoplay: false, frames: None, shot: None, size: (1280, 720), menu: None, touch: false };
     let a: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
     while i < a.len() {
@@ -61,6 +63,7 @@ fn parse_args() -> Opts {
                 i += 1;
             }
             "--autoplay" => o.autoplay = true,
+            "--touch" => o.touch = true,
             "--menu" => {
                 o.menu = Some(next(i));
                 i += 1;
@@ -89,7 +92,7 @@ fn parse_args() -> Opts {
                 std::process::exit(0);
             }
             "--help" | "-h" => {
-                println!("purrsuit [--shift N] [--autoplay] [--frames N] [--shot FILE.png] [--size WxH] [--render-sfx DIR] [--save-path]");
+                println!("purrsuit [--shift N] [--autoplay] [--frames N] [--shot FILE.png] [--size WxH] [--touch] [--render-sfx DIR] [--save-path]");
                 std::process::exit(0);
             }
             other => eprintln!("ignoring unknown argument {other}"),
@@ -312,6 +315,15 @@ fn layout(game: &mut Game, canvas: &WindowCanvas) -> f64 {
     out_dpr
 }
 
+/// SDL_TOUCH_MOUSEID: the `which` of mouse events SDL synthesizes from touches.
+const TOUCH_MOUSE_ID: u32 = u32::MAX;
+
+fn toggle_fullscreen(canvas: &mut WindowCanvas) {
+    let w = canvas.window_mut();
+    let fs = if w.fullscreen_state() == FullscreenType::Off { FullscreenType::Desktop } else { FullscreenType::Off };
+    let _ = w.set_fullscreen(fs);
+}
+
 fn main() {
     let opts = parse_args();
     let headless = opts.frames.is_some();
@@ -353,6 +365,8 @@ fn main() {
     let mut pads = vec![];
     let fonts = Fonts::load();
     let mut game = Game::new(sound, save);
+    // PURR_NO_SPRITE_CACHE=1 draws every sprite from scratch each frame, for comparisons
+    game.sprites.enabled = std::env::var_os("PURR_NO_SPRITE_CACHE").is_none();
     let mut ui = Ui::default();
     let mut overlay = Layer::new(&fonts);
     let mut light = Layer::new(&fonts);
@@ -387,15 +401,15 @@ fn main() {
                 Event::Quit { .. } => break 'main,
                 Event::KeyDown { scancode: Some(s), repeat, .. } => {
                     if s == Scancode::F11 || (s == Scancode::Return && game.input.down.contains(&Scancode::LAlt)) {
-                        let w = canvas.window_mut();
-                        let fs = if w.fullscreen_state() == FullscreenType::Off { FullscreenType::Desktop } else { FullscreenType::Off };
-                        let _ = w.set_fullscreen(fs);
+                        toggle_fullscreen(&mut canvas);
                         continue;
                     }
                     if !repeat {
                         game.input.key_down(s);
                     }
-                    game.input.using_touch = false;
+                    if game.controls_mode() != "touch" {
+                        game.input.using_touch = false;
+                    }
                 }
                 Event::KeyUp { scancode: Some(s), .. } => game.input.key_up(s),
                 Event::ControllerDeviceAdded { which, .. } => {
@@ -410,16 +424,37 @@ fn main() {
                 Event::ControllerButtonDown { button, .. } => game.input.pad_button(button, true),
                 Event::ControllerButtonUp { button, .. } => game.input.pad_button(button, false),
                 Event::MouseMotion { x, y, .. } => game.input.mouse = (x as f64, y as f64),
-                Event::MouseButtonDown { mouse_btn: MouseButton::Left, x, y, .. } => {
+                Event::MouseButtonDown { mouse_btn: MouseButton::Left, x, y, which, .. } => {
                     let p = (x as f64, y as f64);
                     game.input.mouse = p;
                     game.input.mouse_click = Some(p);
+                    // a click SDL made from a touch: the finger handler already covers play
+                    let from_touch = which == TOUCH_MOUSE_ID;
+                    if from_touch && game.input.using_touch && game.state == State::Play {
+                        continue;
+                    }
                     if let Some((bx, by, bw, bh)) = game.clock_btn() {
                         if p.0 > bx && p.0 < bx + bw && p.1 > by && p.1 < by + bh && game.ending <= 0.0 {
                             game.end_shift(true, None);
                         }
                     }
                 }
+                Event::FingerDown { finger_id, x, y, .. } => {
+                    if game.controls_mode() != "keys" {
+                        game.input.using_touch = true;
+                    }
+                    if game.input.using_touch && game.state == State::Play && game.ending <= 0.0 {
+                        let (vw, vh) = (game.vw, game.vh);
+                        let qte = game.qte.is_some();
+                        let clock = if game.quota_met { game.clock_btn() } else { None };
+                        game.input.touch.down(finger_id, x as f64 * vw, y as f64 * vh, vw, vh, qte, clock);
+                    }
+                }
+                Event::FingerMotion { finger_id, x, y, .. } => {
+                    let (vw, vh) = (game.vw, game.vh);
+                    game.input.touch.moved(finger_id, x as f64 * vw, y as f64 * vh);
+                }
+                Event::FingerUp { finger_id, .. } => game.input.touch.up(finger_id),
                 Event::Window { win_event, .. } => match win_event {
                     WindowEvent::FocusLost => {
                         game.input.blur();
@@ -448,11 +483,24 @@ fn main() {
             Request::SetClipboard(s) => {
                 let _ = video.clipboard().set_clipboard_text(&s);
             }
+            Request::ToggleFullscreen => toggle_fullscreen(&mut canvas),
             Request::ReadClipboard => {
                 let text = video.clipboard().clipboard_text().unwrap_or_default();
                 ui.load_code(&mut game, &text);
             }
         }
+        match game.controls_mode() {
+            "touch" => game.input.using_touch = true,
+            "keys" => game.input.using_touch = false,
+            _ => {}
+        }
+        if opts.touch {
+            game.input.using_touch = true;
+        }
+        if game.state != State::Play {
+            game.input.touch.release_all();
+        }
+        game.fullscreen = canvas.window().fullscreen_state() != FullscreenType::Off;
         game.update(dt);
         game.sound.flush();
         let t_upd = t0.elapsed().as_secs_f64();
@@ -571,18 +619,22 @@ fn main() {
         if fps_t >= 5.0 {
             let n = fps_n as f64;
             eprintln!(
-                "{:?} {:.0} fps | update {:.1} ms, draw {:.1} ms, upload+blit {:.1} ms | score {} caught {} trust {:.0}",
+                "{:?} {:.0} fps | update {:.1} ms, draw {:.1} ms, upload+blit {:.1} ms | sprites {} cached, {:.0}% reused | score {} caught {} trust {:.0}",
                 game.state,
                 n / fps_t,
                 stat.0 / n * 1000.0,
                 stat.1 / n * 1000.0,
                 stat.2 / n * 1000.0,
+                game.sprites.len(),
+                game.sprites.hits as f64 * 100.0 / (game.sprites.hits + game.sprites.misses).max(1) as f64,
                 game.score,
                 game.caught,
                 game.trust
             );
             fps_t = 0.0;
             fps_n = 0;
+            game.sprites.hits = 0;
+            game.sprites.misses = 0;
             stat = (0.0, 0.0, 0.0);
         }
         if last_frame {

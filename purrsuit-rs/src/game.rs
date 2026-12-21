@@ -5,8 +5,9 @@ use crate::audio::{Mood, Sound};
 use crate::canvas::{Align, Baseline, Canvas, FontId};
 use crate::entities::{crime, says, Car, Cat, Human, Lane, Pigeon, Ping};
 use crate::fx::Fx;
-use crate::input::Input;
+use crate::input::{self, Input};
 use crate::save::{self, Save};
+use crate::sprites::{self, SpriteCache};
 use crate::util::*;
 use crate::world::{tl, World};
 use tiny_skia::Pixmap;
@@ -178,6 +179,8 @@ pub struct Game {
     pub dpr: f64,
     pub base_zoom: f64,
     pub mobile: bool,
+    /// set by the window layer each frame, for the Fullscreen menu chip
+    pub fullscreen: bool,
     pub def: &'static ShiftDef,
     pub shift_idx: Option<usize>,
     pub world: World,
@@ -232,6 +235,16 @@ pub struct Game {
     pub result: Option<ShiftResult>,
     pub results_delay: f64,
     pub cat_colors: art::CatColors,
+    /// pre-drawn people, cars, trees and lamps (see sprites.rs)
+    pub sprites: SpriteCache,
+}
+
+/// Everything that changes how a person is drawn, with the walk phase rounded to 12 steps.
+fn human_sprite_key(h: &Human) -> u64 {
+    let moving = h.spd > 6.0 && h.mode != "booked";
+    let step = if moving { ((h.phase.rem_euclid(TAU) / TAU * 12.0).round() as i32) % 12 } else { -1 };
+    let face = h.face as u8;
+    sprites::key((h.id, h.role, face, step, h.mode, h.carry, h.has_snack, h.angry, h.shocked > 0.0, h.happy, (h.glance * 4.0).round() as i32, (h.hop * 2.0).round() as i32))
 }
 
 fn placeholder() -> Human {
@@ -256,6 +269,7 @@ impl Game {
             dpr: 1.0,
             base_zoom: 1.0,
             mobile: false,
+            fullscreen: false,
             def: &SHIFTS[0],
             shift_idx: None,
             world,
@@ -310,11 +324,39 @@ impl Game {
             result: None,
             results_delay: 0.0,
             cat_colors,
+            sprites: SpriteCache::default(),
         }
     }
 
     pub fn persist(&self) {
         save::persist(&self.save);
+    }
+    /// Controls setting: "auto" (switch on first touch or key), "touch" or "keys".
+    /// Kept as an extra save key so the default save stays identical to the HTML build's.
+    pub fn controls_mode(&self) -> &str {
+        match self.save.extra.get("controls").and_then(|v| v.as_str()) {
+            Some("touch") => "touch",
+            Some("keys") => "keys",
+            _ => "auto",
+        }
+    }
+    pub fn cycle_controls(&mut self) {
+        let next = match self.controls_mode() {
+            "auto" => "touch",
+            "touch" => "keys",
+            _ => "auto",
+        };
+        if next == "auto" {
+            self.save.extra.remove("controls");
+        } else {
+            self.save.extra.insert("controls".into(), serde_json::Value::String(next.into()));
+        }
+        match next {
+            "touch" => self.input.using_touch = true,
+            "keys" => self.input.using_touch = false,
+            _ => {}
+        }
+        self.persist();
     }
     pub fn stats(&self) -> Stats {
         let u = |k| self.save.upg(k) as f64;
@@ -1822,6 +1864,8 @@ impl Game {
         let (ox, oy, z) = self.view();
         g.clear();
         g.set_transform(dpr * z, 0.0, 0.0, dpr * z, dpr * ox, dpr * oy);
+        // sprites are pre-drawn a little sharper than the resting zoom, like the city layer
+        self.sprites.begin_frame(dpr * self.base_zoom * 1.15);
         let (cw, ch) = (self.world.w as f64 * T, self.world.h as f64 * T);
         let vx0 = (self.cam.x - self.vw / 2.0 / z - 40.0).floor().max(0.0);
         let vy0 = (self.cam.y - self.vh / 2.0 / z - 40.0).floor().max(0.0);
@@ -1879,11 +1923,21 @@ impl Game {
                         // stands in for the canvas shadowBlur glow
                         g.fill_rect_radial(h.x - 34.0, h.y - 64.0, 68.0, 76.0, h.x, h.y - 24.0, 0.0, 34.0, &[(0.0, "rgba(255,42,74,0.55)"), (1.0, "rgba(255,42,74,0)")]);
                     }
-                    draw_human(g, h, None);
+                    let lift = h.hop.max(0.0) * 1.1;
+                    self.sprites.blit(g, human_sprite_key(h), (-34.0, -86.0 - lift, 68.0, 100.0 + lift), h.x, h.y, |c| {
+                        c.translate(-h.x, -h.y);
+                        draw_human(c, h, None);
+                    });
                 }
                 It::Car(i) => {
                     let c = &self.cars[*i];
-                    art::draw_car_body(g, c.x, c.y, c.ang, c.color, c.kind, self.night, c.braking);
+                    let night = self.night;
+                    let k = sprites::key(("car", c.color, c.kind, night, c.braking));
+                    g.save();
+                    g.translate(c.x, c.y);
+                    g.rotate(c.ang);
+                    self.sprites.blit(g, k, (-52.0, -26.0, 104.0, 56.0), 0.0, 0.0, |cv| art::draw_car_body(cv, 0.0, 0.0, 0.0, c.color, c.kind, night, c.braking));
+                    g.restore();
                     if c.honk > 0.0 {
                         g.font(FontId::Lilita, 14.0);
                         g.text_align(Align::Center);
@@ -1893,7 +1947,20 @@ impl Game {
                 It::Tall(pi) => {
                     let p = &self.world.props[*pi];
                     let light = if p.t == "tlight" { self.light_state(p.axis) } else { 'g' };
-                    art::draw_tall_prop(g, p, &self.world.theme_name, self.night, light);
+                    let theme = &self.world.theme_name;
+                    let night = self.night;
+                    let (k, bx) = match p.t {
+                        "tree" => {
+                            let s = p.size;
+                            (sprites::key(("tree", s.to_bits(), p.hue.to_bits(), theme.as_str())), (-30.0 * s - 4.0, -60.0 * s - 6.0, 60.0 * s + 8.0, 60.0 * s + 10.0))
+                        }
+                        "lamp" => (sprites::key(("lamp", night)), (-12.0, -64.0, 24.0, 70.0)),
+                        _ => (sprites::key(("tall", p.t, light)), (-10.0, -64.0, 20.0, 70.0)),
+                    };
+                    self.sprites.blit(g, k, bx, p.x, p.y, |c| {
+                        c.translate(-p.x, -p.y);
+                        art::draw_tall_prop(c, p, theme, night, light);
+                    });
                 }
                 It::Pg(i) => draw_pigeon(g, &self.pigeons[*i], self.time),
                 It::Cat => self.draw_cat_full(g),
@@ -2482,6 +2549,8 @@ impl Game {
         self.draw_minimap(g, w - pad - if m { 118.0 } else { 160.0 }, pad + if m { 58.0 } else { 72.0 }, if m { 118.0 } else { 160.0 });
         if !self.input.using_touch {
             self.draw_abilities(g, cat, w, h);
+        } else {
+            self.draw_touch_controls(g, w, h);
         }
         // toasts
         let mut yy = if m { pad + 132.0 } else { pad + 64.0 + if self.quota_met && !def.boss { 32.0 } else { 0.0 } };
@@ -2560,6 +2629,45 @@ impl Game {
             self.draw_qte(g);
         }
     }
+    /// On-screen stick and buttons, drawn like the HTML build's #touch overlay.
+    fn draw_touch_controls(&self, g: &mut Canvas, w: f64, h: f64) {
+        let t = &self.input.touch;
+        if let Some((_, ox, oy)) = t.stick {
+            g.circ(ox, oy, 60.0);
+            g.fill_style("rgba(255,255,255,0.18)");
+            g.fill();
+            g.line_width(3.0);
+            g.stroke_style("rgba(255,255,255,0.55)");
+            g.stroke();
+            g.circ(ox + t.knob.0, oy + t.knob.1, 25.0);
+            g.blob("rgba(255,255,255,0.85)", 3.0);
+        }
+        g.text_align(Align::Center);
+        g.text_baseline(Baseline::Middle);
+        for (slot, cx, cy, r, label, col) in input::touch_buttons(w, h) {
+            let held = t.btn[slot];
+            let dy = if held { 3.0 } else { 0.0 };
+            if !held {
+                g.circ(cx, cy + 4.0, r);
+                g.fill_style(INK);
+                g.fill();
+            }
+            g.circ(cx, cy + dy, r);
+            g.global_alpha(0.92);
+            g.blob(if held { "#ffd23f" } else { col }, 3.0);
+            g.global_alpha(1.0);
+            g.font(FontId::Lilita, if slot == input::T_POUNCE { 19.0 } else { 15.0 });
+            g.fill_style(INK);
+            g.fill_text(label, cx, cy + dy + 1.0);
+        }
+        let (px, py, pw, ph) = input::pause_rect(w, h);
+        g.rr(px, py, pw, ph, 12.0);
+        g.blob("rgba(255,255,255,0.92)", 3.0);
+        g.font(FontId::Lilita, 14.0);
+        g.fill_style(INK);
+        g.fill_text("Pause", px + pw / 2.0, py + ph / 2.0 + 1.0);
+    }
+
     fn draw_abilities(&self, g: &mut Canvas, c: &Cat, w: f64, h: f64) {
         let s = self.stats();
         let items: [(&str, &str, f64, &str, bool, bool); 5] = [

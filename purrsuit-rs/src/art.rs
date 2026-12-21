@@ -295,12 +295,13 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
     let mut r = Mulberry32::new(b.seed);
     let (x0, y0, wd, hd) = (b.x as f64 * T, b.y as f64 * T, b.w as f64 * T, b.h as f64 * T);
     let fy = y0 + hd - FH;
+    let look = if b.kind == "shop" || b.kind == "fish" { shop_look(b.sign.as_deref().unwrap_or("")) } else { None };
     let wall: &str = match b.kind {
         "tower" => "#8ea3b8",
         "bank" => "#e9e2cf",
         "jewel" => "#5b3a7a",
         "fish" => "#3f9a9a",
-        _ => b.color,
+        _ => look.as_ref().map_or(b.color, |l| l.wall),
     };
     g.line_join_round();
     if b.kind == "home" {
@@ -343,7 +344,7 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
             "tower" => "#6c7380",
             "bank" => "#d8cfb8",
             "jewel" => "#463058",
-            _ => "#b9b3aa",
+            _ => look.as_ref().map_or("#b9b3aa", |l| l.roof),
         };
         g.rr(x0 + 1.0, y0 + 1.0, wd - 2.0, hd - FH - 1.0, 3.0);
         g.blob(&shade(wall, -0.2), 2.0);
@@ -399,6 +400,35 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
         } else if b.kind == "jewel" {
             g.star(x0 + wd / 2.0, y0 + (hd - FH) / 2.0 + 2.0, 22.0, 9.0, 4, -PI / 2.0);
             g.blob("#a7e8ff", 2.0);
+        } else if let Some(l) = &look {
+            // a board on the roof with a big picture of what the shop sells
+            let rh = hd - FH;
+            let bs = (wd - 22.0).min(rh - 16.0).min(66.0);
+            let (bx, by) = (x0 + wd / 2.0, y0 + rh / 2.0 + 1.0);
+            if wd >= 2.0 * T {
+                let ax = x0 + 12.0;
+                let ay = y0 + 12.0;
+                g.rr(ax, ay, 24.0, 18.0, 3.0);
+                g.blob("#d9dde2", 1.5);
+                g.circ(ax + 12.0, ay + 9.0, 6.0);
+                g.fill_style("#9aa1aa");
+                g.fill();
+            }
+            g.rr(bx - bs / 2.0 + 2.0, by - bs / 2.0 + 4.0, bs, bs, 9.0);
+            g.fill_style("rgba(0,0,0,0.18)");
+            g.fill();
+            g.rr(bx - bs / 2.0, by - bs / 2.0, bs, bs, 9.0);
+            g.blob(l.sign_bg, 2.0);
+            g.rr(bx - bs / 2.0 + 4.0, by - bs / 2.0 + 4.0, bs - 8.0, bs - 8.0, 6.0);
+            g.stroke_style(l.sign_fg);
+            g.line_width(1.5);
+            g.stroke();
+            g.save();
+            g.translate(bx, by);
+            let k = (bs - 12.0) / 36.0;
+            g.scale(k, k);
+            draw_shop_icon(g, shop_goods(b.sign.as_deref().unwrap_or("")));
+            g.restore();
         } else {
             let n = 1 + (r.next() * (b.w.min(3)) as f64).floor() as i32;
             for _ in 0..n {
@@ -505,7 +535,10 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
         let awn = match b.kind {
             "jewel" => "#b48ad9",
             "fish" => "#e8f4f8",
-            _ => pick(&["#e94e4e", "#3b8fd9", "#f2a93b", "#4fb06d", "#c05fd0", "#ef7f3a"]),
+            _ => match &look {
+                Some(l) => l.awn,
+                None => pick(&["#e94e4e", "#3b8fd9", "#f2a93b", "#4fb06d", "#c05fd0", "#ef7f3a"]),
+            },
         };
         for k in 0..b.w {
             let cx = x0 + k as f64 * T + T / 2.0;
@@ -513,7 +546,7 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
                 continue;
             }
             g.rr(cx - 19.0, fy + 22.0, 38.0, 26.0, 2.0);
-            g.blob(if b.kind == "jewel" { "#2b1d3a" } else { "#bfe3f2" }, 1.5);
+            g.blob(if b.kind == "jewel" { "#2b1d3a" } else { look.as_ref().map_or("#bfe3f2", |l| l.win) }, 1.5);
             if b.kind == "jewel" {
                 for i in 0..3 {
                     g.star(cx - 10.0 + i as f64 * 10.0, fy + 36.0, 4.0, 1.6, 4, -PI / 2.0);
@@ -529,41 +562,478 @@ pub fn draw_building(g: &mut Canvas, b: &Building) {
         g.stroke_style(INK);
         g.line_width(1.0);
         g.stroke_rect(door_x - 7.0, fy + 27.0, 14.0, 12.0);
-        g.save();
-        g.rr(x0 + 4.0, fy + 12.0, wd - 8.0, 10.0, 2.0);
-        g.clip();
-        let mut xx = x0 + 4.0;
-        let mut i = 0;
-        while xx < x0 + wd {
-            g.fill_style(if i % 2 == 1 { "#ffffff" } else { awn });
-            g.fill_rect(xx, fy + 12.0, 10.0, 10.0);
-            xx += 10.0;
-            i += 1;
-        }
-        g.restore();
-        g.rr(x0 + 4.0, fy + 12.0, wd - 8.0, 10.0, 2.0);
-        g.line_width(1.5);
-        g.stroke_style(INK);
-        g.stroke();
-        let mut xx = x0 + 9.0;
-        while xx < x0 + wd - 4.0 {
-            g.begin_path();
-            g.arc(xx, fy + 22.0, 5.0, 0.0, PI);
-            g.fill_style(awn);
-            g.fill();
-            g.stroke();
-            xx += 10.0;
-        }
+        let style = look.as_ref().map_or("stripe", |l| l.style);
+        let awn2 = look.as_ref().map_or("#ffffff", |l| l.awn2);
+        draw_awning(g, x0, fy, wd, style, awn, awn2);
         let sc = match b.kind {
             "jewel" => ("#2b1d3a", "#ffd1f0"),
             "fish" => ("#1f5f7a", "#ffffff"),
-            _ => ("#fffaf0", INK),
+            _ => look.as_ref().map_or(("#fffaf0", INK), |l| (l.sign_bg, l.sign_fg)),
         };
         sign(g, x0 + wd / 2.0, fy + 1.0, b.sign.as_deref().unwrap_or("SHOP"), sc.0, sc.1);
         if b.kind == "fish" {
             draw_fish(g, x0 + wd / 2.0 + 34.0, fy + 2.0, 0.8, "#ff8c5a", 0.0);
         }
     }
+}
+
+/// The shop awning over the windows. "stripe" alternates two colours, "solid" is one
+/// colour with a trim, "canopy" is a flat box with no scallops, "rainbow" cycles colours.
+fn draw_awning(g: &mut Canvas, x0: f64, fy: f64, wd: f64, style: &str, awn: &str, awn2: &str) {
+    const RAINBOW: [&str; 4] = ["#e94e4e", "#f2c94c", "#3b8fd9", "#4fb06d"];
+    if style == "canopy" {
+        g.rr(x0 + 4.0, fy + 11.0, wd - 8.0, 12.0, 2.0);
+        g.blob(awn, 1.5);
+        g.fill_style(awn2);
+        g.fill_rect(x0 + 6.0, fy + 19.0, wd - 12.0, 2.0);
+        g.fill_style("rgba(255,255,255,0.22)");
+        g.fill_rect(x0 + 6.0, fy + 13.0, wd - 12.0, 2.0);
+        return;
+    }
+    g.save();
+    g.rr(x0 + 4.0, fy + 12.0, wd - 8.0, 10.0, 2.0);
+    g.clip();
+    let mut xx = x0 + 4.0;
+    let mut i = 0;
+    while xx < x0 + wd {
+        let c = match style {
+            "solid" => awn,
+            "rainbow" => RAINBOW[i % 4],
+            _ => if i % 2 == 1 { awn2 } else { awn },
+        };
+        g.fill_style(c);
+        g.fill_rect(xx, fy + 12.0, 10.0, 10.0);
+        xx += 10.0;
+        i += 1;
+    }
+    g.restore();
+    g.rr(x0 + 4.0, fy + 12.0, wd - 8.0, 10.0, 2.0);
+    g.line_width(1.5);
+    g.stroke_style(INK);
+    g.stroke();
+    let mut xx = x0 + 9.0;
+    let mut i = 0;
+    while xx < x0 + wd - 4.0 {
+        g.begin_path();
+        g.arc(xx, fy + 22.0, 5.0, 0.0, PI);
+        g.fill_style(match style {
+            "solid" => awn2,
+            "rainbow" => RAINBOW[i % 4],
+            _ => awn,
+        });
+        g.fill();
+        g.stroke();
+        xx += 10.0;
+        i += 1;
+    }
+}
+
+/// How each kind of shop looks from the street: facade, flat roof, awning, sign and
+/// window colours. Kept in step with SHOP_LOOKS in 03_art.js.
+pub struct ShopLook {
+    pub wall: &'static str,
+    pub roof: &'static str,
+    pub awn: &'static str,
+    pub awn2: &'static str,
+    /// "stripe", "solid", "canopy" or "rainbow"
+    pub style: &'static str,
+    pub sign_bg: &'static str,
+    pub sign_fg: &'static str,
+    pub win: &'static str,
+}
+
+pub fn shop_look(sign: &str) -> Option<ShopLook> {
+    let l = |wall, roof, awn, awn2, style, sign_bg, sign_fg, win| ShopLook { wall, roof, awn, awn2, style, sign_bg, sign_fg, win };
+    Some(match sign {
+        "CAFE" => l("#7a5038", "#a89584", "#4a3022", "#ead6b4", "stripe", "#3d2a1e", "#f3d9a8", "#f6d9a4"),
+        "BAKERY" => l("#f3e2c4", "#c9b8a2", "#f29bb5", "#ffffff", "stripe", "#fff4e0", "#b0662a", "#fff1d6"),
+        "FLOWERS" => l("#a8d68f", "#a9b39a", "#ff8fb1", "#ffffff", "solid", "#4b8a3a", "#ffffff", "#e9f7e1"),
+        "TOYS" => l("#f2d17a", "#c2b7a0", "#e94e4e", "#ffffff", "rainbow", "#e94e4e", "#ffffff", "#fff6c9"),
+        "BOOKS" => l("#3f6b52", "#9da59c", "#2b4a3a", "#f6efd9", "canopy", "#f6efd9", "#2b4a3a", "#f2e2c0"),
+        "GROCER" => l("#d9b38c", "#b7b09a", "#4fb06d", "#ffffff", "stripe", "#ffffff", "#2f7a3f", "#e6f4da"),
+        "DELI" => l("#b8443a", "#b3a69c", "#8a2f2a", "#f6e7c1", "stripe", "#f6e7c1", "#8a2f2a", "#fbeed2"),
+        "PHARMACY" => l("#eef3f4", "#c3c9cc", "#3aa86b", "#ffffff", "canopy", "#3aa86b", "#ffffff", "#eef8ff"),
+        "ARCADE" => l("#2b2f6e", "#55587a", "#ff4fa3", "#7ae8ff", "canopy", "#1a1a3a", "#7ae8ff", "#241f4a"),
+        "HATS" => l("#b79ad6", "#b4abbd", "#3a5ac0", "#f2c94c", "solid", "#fffaf0", "#3a5ac0", "#efe6fb"),
+        "RECORDS" => l("#34343f", "#7d7d86", "#e8483a", "#222222", "stripe", "#e8483a", "#ffffff", "#f2d0c0"),
+        "YARN" => l("#e9a3b8", "#c7b2b8", "#7ac3d9", "#ffffff", "solid", "#ffffff", "#c0507a", "#fdeef3"),
+        "NOODLES" => l("#d94a3a", "#a89a92", "#2b2b2b", "#ffd23f", "canopy", "#2b2b2b", "#ffd23f", "#fff1d0"),
+        "BIKES" => l("#8fc9c0", "#a9b5b3", "#f2a93b", "#2b2b2b", "stripe", "#f2a93b", "#2b2b2b", "#e1f2f0"),
+        "PIZZA" => l("#ece2cc", "#bdb4a2", "#3b8a3f", "#e8483a", "stripe", "#3b8a3f", "#ffffff", "#fff0d0"),
+        "TEA" => l("#c7d9a0", "#aab39a", "#6d9a4a", "#ffffff", "solid", "#fffaf0", "#4f7a3a", "#f4f8e4"),
+        "FISH" => l("#3f9a9a", "#a9b5b5", "#e8f4f8", "#ffffff", "stripe", "#1f5f7a", "#ffffff", "#d8eef5"),
+        _ => return None,
+    })
+}
+
+/// One big picture of what a shop sells, for the board on its roof. Drawn around
+/// (0, 0) in a box about 34 px across; the caller translates and scales.
+fn draw_shop_icon(g: &mut Canvas, kind: &str) {
+    g.line_cap_round();
+    match kind {
+        "coffee" => {
+            // steaming cup with a coffee bean
+            g.stroke_style("#ffffff");
+            g.line_width(2.0);
+            for i in 0..2 {
+                let x = -7.0 + i as f64 * 7.0;
+                g.begin_path();
+                g.move_to(x, -9.0);
+                g.quad_to(x - 3.0, -12.5, x, -15.0);
+                g.quad_to(x + 3.0, -17.5, x, -20.0);
+                g.stroke();
+            }
+            g.begin_path();
+            g.arc(9.0, 1.0, 5.0, -PI / 2.0, PI / 2.0);
+            g.stroke_style(INK);
+            g.line_width(4.5);
+            g.stroke();
+            g.stroke_style("#ffffff");
+            g.line_width(2.0);
+            g.stroke();
+            g.rr(-12.0, -7.0, 21.0, 18.0, 5.0);
+            g.blob("#ffffff", 1.6);
+            g.ell(-1.5, -6.0, 9.0, 2.6, 0.0);
+            g.blob("#6b4226", 1.2);
+            g.ell(11.0, 12.0, 4.2, 5.6, 0.6);
+            g.blob("#8a5530", 1.2);
+            g.begin_path();
+            g.move_to(8.5, 8.5);
+            g.quad_to(11.5, 12.0, 13.5, 15.5);
+            g.stroke_style("#2b1a10");
+            g.line_width(1.2);
+            g.stroke();
+        }
+        "bread" => {
+            g.ell(0.0, 2.0, 15.0, 9.0, -0.15);
+            g.blob("#d9954a", 1.6);
+            g.ell(-1.0, 0.0, 11.0, 5.0, -0.15);
+            g.fill_style("#e8b06a");
+            g.fill();
+            g.stroke_style("#9a5a22");
+            g.line_width(1.6);
+            for i in 0..3 {
+                let x = -8.0 + i as f64 * 7.0;
+                g.begin_path();
+                g.move_to(x - 2.0, 4.0);
+                g.line_to(x + 3.0, -3.0);
+                g.stroke();
+            }
+        }
+        "flower" => {
+            g.stroke_style("#3f7a30");
+            g.line_width(2.5);
+            g.begin_path();
+            g.move_to(0.0, 2.0);
+            g.line_to(0.0, 16.0);
+            g.stroke();
+            g.ell(5.0, 11.0, 5.0, 2.4, -0.5);
+            g.blob("#5fa35a", 1.0);
+            for i in 0..5 {
+                let a = i as f64 * TAU / 5.0 - PI / 2.0;
+                g.circ(a.cos() * 7.0, -4.0 + a.sin() * 7.0, 5.0);
+                g.blob("#ff8fb1", 1.2);
+            }
+            g.circ(0.0, -4.0, 4.0);
+            g.blob("#ffd24a", 1.2);
+        }
+        "toy" => {
+            // teddy bear head
+            for sx in [-1.0, 1.0] {
+                g.circ(sx * 9.0, -8.0, 5.0);
+                g.blob("#b97a4a", 1.4);
+                g.circ(sx * 9.0, -8.0, 2.4);
+                g.fill_style("#e8c8a0");
+                g.fill();
+            }
+            g.circ(0.0, 1.0, 11.5);
+            g.blob("#c98a5a", 1.6);
+            g.ell(0.0, 5.0, 5.5, 4.0, 0.0);
+            g.blob("#f0d8b4", 1.0);
+            g.circ(0.0, 3.0, 1.6);
+            g.fill_style(INK);
+            g.fill();
+            g.circ(-4.5, -2.0, 1.5);
+            g.fill();
+            g.circ(4.5, -2.0, 1.5);
+            g.fill();
+            g.begin_path();
+            g.move_to(-6.0, 12.0);
+            g.line_to(0.0, 9.0);
+            g.line_to(6.0, 12.0);
+            g.line_to(6.0, 15.0);
+            g.line_to(0.0, 12.0);
+            g.line_to(-6.0, 15.0);
+            g.close_path();
+            g.blob("#e94e4e", 1.0);
+        }
+        "book" => {
+            // open book
+            for sx in [-1.0, 1.0] {
+                g.begin_path();
+                g.move_to(0.0, -8.0);
+                g.quad_to(sx * 8.0, -12.0, sx * 15.0, -10.0);
+                g.line_to(sx * 15.0, 9.0);
+                g.quad_to(sx * 8.0, 7.0, 0.0, 11.0);
+                g.close_path();
+                g.blob("#fffaf0", 1.5);
+                g.stroke_style("#9a8f7a");
+                g.line_width(1.0);
+                for i in 0..3 {
+                    let y = -5.0 + i as f64 * 4.5;
+                    g.begin_path();
+                    g.move_to(sx * 3.0, y);
+                    g.line_to(sx * 12.0, y - 1.0);
+                    g.stroke();
+                }
+            }
+            g.begin_path();
+            g.move_to(-16.0, 9.0);
+            g.quad_to(-8.0, 8.0, 0.0, 13.0);
+            g.quad_to(8.0, 8.0, 16.0, 9.0);
+            g.stroke_style("#b3384a");
+            g.line_width(3.0);
+            g.stroke();
+        }
+        "veg" => {
+            // apple and carrot
+            g.begin_path();
+            g.move_to(6.0, 14.0);
+            g.line_to(16.0, -6.0);
+            g.line_to(10.0, -8.0);
+            g.close_path();
+            g.blob("#f28a2e", 1.3);
+            g.ell(15.0, -10.0, 2.0, 4.5, 0.4);
+            g.blob("#5fa35a", 1.0);
+            g.circ(-4.0, 2.0, 11.0);
+            g.blob("#e8482e", 1.6);
+            g.circ(-8.0, -2.0, 3.0);
+            g.fill_style("rgba(255,255,255,0.45)");
+            g.fill();
+            g.stroke_style("#6b4226");
+            g.line_width(2.0);
+            g.begin_path();
+            g.move_to(-4.0, -8.0);
+            g.line_to(-3.0, -13.0);
+            g.stroke();
+            g.ell(1.0, -12.0, 4.5, 2.2, -0.4);
+            g.blob("#5fa35a", 1.0);
+        }
+        "deli" => {
+            // cheese wedge and a salami
+            g.ell(7.0, 6.0, 8.0, 6.0, 0.0);
+            g.blob("#c0504a", 1.4);
+            g.fill_style("#f0c0b0");
+            for (x, y) in [(4.0, 4.0), (9.0, 7.0), (6.0, 9.0)] {
+                g.circ(x, y, 1.3);
+                g.fill();
+            }
+            g.begin_path();
+            g.move_to(-15.0, 8.0);
+            g.line_to(5.0, 8.0);
+            g.line_to(5.0, -2.0);
+            g.line_to(-15.0, -10.0);
+            g.close_path();
+            g.blob("#f2c14e", 1.6);
+            g.fill_style("#d9a53b");
+            for (x, y, r) in [(-9.0, -2.0, 2.2), (-2.0, 3.0, 1.8), (-11.0, 4.0, 1.4), (1.0, -1.5, 1.3)] {
+                g.circ(x, y, r);
+                g.fill();
+            }
+        }
+        "pill" => {
+            g.begin_path();
+            g.move_to(-5.0, -14.0);
+            g.line_to(5.0, -14.0);
+            g.line_to(5.0, -5.0);
+            g.line_to(14.0, -5.0);
+            g.line_to(14.0, 5.0);
+            g.line_to(5.0, 5.0);
+            g.line_to(5.0, 14.0);
+            g.line_to(-5.0, 14.0);
+            g.line_to(-5.0, 5.0);
+            g.line_to(-14.0, 5.0);
+            g.line_to(-14.0, -5.0);
+            g.line_to(-5.0, -5.0);
+            g.close_path();
+            g.blob("#ffffff", 1.6);
+        }
+        "arcade" => {
+            g.rr(-14.0, 2.0, 28.0, 12.0, 4.0);
+            g.blob("#ff4fa3", 1.6);
+            g.stroke_style(INK);
+            g.line_width(4.0);
+            g.begin_path();
+            g.move_to(-5.0, 6.0);
+            g.line_to(-5.0, -8.0);
+            g.stroke();
+            g.circ(-5.0, -9.0, 5.5);
+            g.blob("#e8483a", 1.4);
+            g.circ(5.0, 7.0, 2.6);
+            g.blob("#ffd23f", 1.0);
+            g.circ(10.5, 7.0, 2.6);
+            g.blob("#7ae8ff", 1.0);
+        }
+        "hat" => {
+            g.ell(0.0, 10.0, 16.0, 4.5, 0.0);
+            g.blob("#2b2b3a", 1.6);
+            g.rr(-9.0, -14.0, 18.0, 24.0, 3.0);
+            g.blob("#2b2b3a", 1.6);
+            g.fill_style("#3a5ac0");
+            g.fill_rect(-8.0, 3.0, 16.0, 4.5);
+            g.fill_style("rgba(255,255,255,0.25)");
+            g.fill_rect(-6.0, -12.0, 3.0, 14.0);
+        }
+        "record" => {
+            g.circ(0.0, 0.0, 15.0);
+            g.blob("#1e1e24", 1.6);
+            g.stroke_style("#3d3d48");
+            g.line_width(1.0);
+            for r in [12.0, 9.5, 7.0] {
+                g.begin_path();
+                g.arc(0.0, 0.0, r, 0.0, TAU);
+                g.stroke();
+            }
+            g.circ(0.0, 0.0, 5.0);
+            g.blob("#e8483a", 1.0);
+            g.circ(0.0, 0.0, 1.2);
+            g.fill_style(INK);
+            g.fill();
+        }
+        "yarn" => {
+            g.limb(4.0, -16.0, -10.0, 14.0, 2.0, "#d9a53b");
+            g.circ(0.0, 1.0, 12.0);
+            g.blob("#e8706a", 1.6);
+            g.stroke_style("#b8443a");
+            g.line_width(1.3);
+            for (a0, a1, r) in [(0.3, 2.6, 8.0), (3.4, 5.6, 6.0), (4.6, 7.2, 10.0)] {
+                g.begin_path();
+                g.arc(0.0, 1.0, r, a0, a1);
+                g.stroke();
+            }
+            g.limb(-6.0, -16.0, 10.0, 14.0, 2.0, "#d9a53b");
+            g.begin_path();
+            g.move_to(10.0, 9.0);
+            g.quad_to(16.0, 14.0, 12.0, 17.0);
+            g.stroke_style("#e8706a");
+            g.line_width(1.6);
+            g.stroke();
+        }
+        "bowl" => {
+            g.limb(-4.0, -4.0, 10.0, -17.0, 1.6, "#c08a5a");
+            g.limb(0.0, -3.0, 15.0, -13.0, 1.6, "#c08a5a");
+            g.ell(0.0, -1.0, 15.0, 4.0, 0.0);
+            g.blob("#f7e3a8", 1.4);
+            g.stroke_style("#e8b84a");
+            g.line_width(1.4);
+            for i in 0..3 {
+                let x = -9.0 + i as f64 * 6.0;
+                g.begin_path();
+                g.move_to(x, -3.0);
+                g.quad_to(x + 2.0, 0.0, x + 4.0, -2.0);
+                g.stroke();
+            }
+            g.begin_path();
+            g.move_to(-15.0, -1.0);
+            g.quad_to(-14.0, 13.0, 0.0, 13.0);
+            g.quad_to(14.0, 13.0, 15.0, -1.0);
+            g.close_path();
+            g.blob("#e8604a", 1.6);
+            g.stroke_style("#ffffff");
+            g.line_width(1.4);
+            g.begin_path();
+            g.move_to(-10.0, 5.0);
+            g.line_to(10.0, 5.0);
+            g.stroke();
+        }
+        "wheel" => {
+            for x in [-9.0, 9.0] {
+                g.circ(x, 5.0, 7.5);
+                g.stroke_style(INK);
+                g.line_width(2.6);
+                g.stroke();
+                g.circ(x, 5.0, 1.5);
+                g.fill_style(INK);
+                g.fill();
+            }
+            g.stroke_style("#2f7a8a");
+            g.line_width(2.4);
+            g.line_join_round();
+            g.begin_path();
+            g.move_to(-9.0, 5.0);
+            g.line_to(-2.0, -5.0);
+            g.line_to(7.0, -5.0);
+            g.line_to(9.0, 5.0);
+            g.move_to(-2.0, -5.0);
+            g.line_to(1.0, 5.0);
+            g.line_to(7.0, -5.0);
+            g.stroke();
+            g.stroke_style(INK);
+            g.line_width(2.0);
+            g.begin_path();
+            g.move_to(-4.0, -9.0);
+            g.line_to(1.0, -9.0);
+            g.move_to(6.0, -10.0);
+            g.line_to(9.0, -10.0);
+            g.stroke();
+        }
+        "pizza" => {
+            g.circ(0.0, 0.0, 15.0);
+            g.blob("#d9954a", 1.6);
+            g.circ(0.0, 0.0, 12.0);
+            g.fill_style("#f2c14e");
+            g.fill();
+            g.fill_style("#d9443a");
+            for (x, y) in [(-5.0, -5.0), (5.0, -6.0), (6.0, 4.0), (-6.0, 5.0), (0.0, 0.0)] {
+                g.circ(x, y, 2.4);
+                g.fill();
+            }
+            g.stroke_style("#b8742e");
+            g.line_width(1.0);
+            g.begin_path();
+            g.move_to(-12.0, 0.0);
+            g.line_to(12.0, 0.0);
+            g.move_to(0.0, -12.0);
+            g.line_to(0.0, 12.0);
+            g.stroke();
+        }
+        "teacup" => {
+            // teapot
+            g.begin_path();
+            g.move_to(10.0, 2.0);
+            g.quad_to(16.0, 0.0, 17.0, -7.0);
+            g.stroke_style(INK);
+            g.line_width(5.0);
+            g.stroke();
+            g.stroke_style("#ffffff");
+            g.line_width(2.4);
+            g.stroke();
+            g.begin_path();
+            g.arc(-12.0, 3.0, 5.0, PI / 2.0, PI * 1.5);
+            g.stroke_style(INK);
+            g.line_width(4.5);
+            g.stroke();
+            g.stroke_style("#ffffff");
+            g.line_width(2.0);
+            g.stroke();
+            g.ell(0.0, 4.0, 12.0, 10.0, 0.0);
+            g.blob("#ffffff", 1.6);
+            g.fill_style("#6d9a4a");
+            g.fill_rect(-11.0, 3.0, 22.0, 3.0);
+            g.ell(0.0, -6.0, 6.0, 2.2, 0.0);
+            g.blob("#f2f2f2", 1.2);
+            g.circ(0.0, -9.0, 2.0);
+            g.blob("#6d9a4a", 1.0);
+        }
+        "fishgoods" => {
+            draw_fish(g, 2.0, 0.0, 1.6, "#ff8c5a", 0.0);
+        }
+        _ => {
+            g.star(0.0, 0.0, 14.0, 6.0, 5, -PI / 2.0);
+            g.blob("#f2c94c", 1.6);
+        }
+    }
+    g.line_cap_butt();
 }
 
 fn shop_goods(sign: &str) -> &'static str {
@@ -593,23 +1063,42 @@ fn shop_goods(sign: &str) -> &'static str {
 fn draw_shop_goods(g: &mut Canvas, kind: &str, cx: f64, cy: f64, _seed: u32) {
     match kind {
         "coffee" => {
-            for i in 0..3 {
-                let x = cx - 10.0 + i as f64 * 10.0;
-                g.ell(x, cy + 2.0, 3.6, 4.6, 0.5);
-                g.fill_style("#6b4226");
+            // a sack of beans and a steaming cup
+            g.begin_path();
+            g.move_to(cx - 15.0, cy + 9.0);
+            g.line_to(cx - 13.0, cy - 3.0);
+            g.quad_to(cx - 8.0, cy - 7.0, cx - 3.0, cy - 3.0);
+            g.line_to(cx - 1.0, cy + 9.0);
+            g.close_path();
+            g.blob("#c9a46a", 1.2);
+            g.fill_style("#5a3520");
+            for (x, y) in [(-11.0, -3.0), (-8.0, -4.5), (-5.0, -3.0), (-9.5, -1.0), (-6.5, -1.0)] {
+                g.ell(cx + x, cy + y, 1.6, 2.1, 0.5);
                 g.fill();
-                g.stroke_style(INK);
-                g.line_width(0.9);
-                g.stroke();
-                g.begin_path();
-                g.move_to(x - 2.5, cy - 1.0);
-                g.quad_to(x, cy + 2.0, x + 2.5, cy + 5.0);
-                g.stroke_style("#2b1a10");
-                g.line_width(1.0);
-                g.stroke();
             }
-            g.rr(cx + 14.0, cy - 2.0, 7.0, 9.0, 2.0);
+            g.stroke_style("#8a6a3a");
+            g.line_width(0.8);
+            g.begin_path();
+            g.move_to(cx - 12.0, cy + 3.0);
+            g.line_to(cx - 4.0, cy + 3.0);
+            g.stroke();
+            g.stroke_style("rgba(255,255,255,0.9)");
+            g.line_width(1.0);
+            g.begin_path();
+            g.move_to(cx + 6.0, cy - 2.0);
+            g.quad_to(cx + 4.0, cy - 5.0, cx + 6.0, cy - 8.0);
+            g.move_to(cx + 10.0, cy - 2.0);
+            g.quad_to(cx + 8.0, cy - 5.0, cx + 10.0, cy - 8.0);
+            g.stroke();
+            g.rr(cx + 3.0, cy - 1.0, 11.0, 9.0, 2.5);
             g.blob("#ffffff", 1.0);
+            g.fill_style("#6b4226");
+            g.fill_rect(cx + 4.5, cy - 0.5, 8.0, 2.0);
+            g.begin_path();
+            g.arc(cx + 14.0, cy + 3.0, 2.4, -1.4, 1.4);
+            g.stroke_style(INK);
+            g.line_width(1.0);
+            g.stroke();
         }
         "bread" => {
             for i in 0..2 {

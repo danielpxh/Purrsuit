@@ -41,6 +41,8 @@ pub enum Act {
     Sound,
     Music,
     Shake,
+    Fullscreen,
+    Controls,
     Reset,
     Exit,
 }
@@ -51,6 +53,7 @@ pub enum Request {
     Exit,
     SetClipboard(String),
     ReadClipboard,
+    ToggleFullscreen,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -343,6 +346,8 @@ impl Ui {
                 g.save.shake = !g.save.shake;
                 g.persist();
             }
+            Act::Fullscreen => return Request::ToggleFullscreen,
+            Act::Controls => g.cycle_controls(),
             Act::Reset => {
                 if self.confirm_reset {
                     g.save = save::Save::default();
@@ -406,7 +411,7 @@ impl Ui {
             Screen::Brief(_) => (1000.0, 660.0),
             Screen::Shop => (1000.0, 800.0),
             Screen::Help => (1000.0, 640.0),
-            Screen::Pause => (420.0, 440.0),
+            Screen::Pause => (420.0, 494.0),
             Screen::Results => (1000.0, 660.0),
         };
         let pad = if vw < 700.0 { 10.0 } else { 28.0 };
@@ -509,10 +514,24 @@ impl Ui {
 
     fn toggles(&self, c: &mut Canvas, g: &Game, b: &mut Vec<Btn>, x: f64, y: f64) {
         let s = &g.save;
+        let x0 = x;
         let mut x = x;
         x += self.button(c, b, x, y, &format!("Sound {}", if s.sound { "on" } else { "off" }), 14.0, Style::Chip(s.sound), Act::Sound, true, false) + 10.0;
         x += self.button(c, b, x, y, &format!("Music {}", if s.music { "on" } else { "off" }), 14.0, Style::Chip(s.music), Act::Music, true, false) + 10.0;
         self.button(c, b, x, y, &format!("Screen shake {}", if s.shake { "on" } else { "off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
+        self.display_toggles(c, g, b, x0, y + 46.0);
+    }
+
+    /// Fullscreen and Controls chips, on their own row under the sound toggles.
+    fn display_toggles(&self, c: &mut Canvas, g: &Game, b: &mut Vec<Btn>, x: f64, y: f64) {
+        let fs = g.fullscreen;
+        let x = x + self.button(c, b, x, y, &format!("Fullscreen {}", if fs { "on" } else { "off" }), 14.0, Style::Chip(fs), Act::Fullscreen, true, false) + 10.0;
+        let mode = match g.controls_mode() {
+            "touch" => "Touch",
+            "keys" => "Keyboard",
+            _ => "Auto",
+        };
+        self.button(c, b, x, y, &format!("Controls: {mode}"), 14.0, Style::Chip(true), Act::Controls, true, false);
     }
 
     fn heading(&self, c: &mut Canvas, text: &str, x: f64, y: f64, size: f64, col: &str) {
@@ -975,6 +994,7 @@ impl Ui {
         x += self.button(c, b, x, 316.0, &format!("Sound {}", if s.sound { "on" } else { "off" }), 14.0, Style::Chip(s.sound), Act::Sound, true, false) + 10.0;
         self.button(c, b, x, 316.0, &format!("Music {}", if s.music { "on" } else { "off" }), 14.0, Style::Chip(s.music), Act::Music, true, false);
         self.button(c, b, 26.0, 370.0, &format!("Screen shake {}", if s.shake { "on" } else { "off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
+        self.display_toggles(c, g, b, 26.0, 424.0);
         let _ = lh;
     }
 

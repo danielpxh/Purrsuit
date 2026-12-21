@@ -1,6 +1,6 @@
 [package]
 name = "purrsuit"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Purrsuit: Whisker Beat, ported from the HTML build to Rust + SDL2"
 license = "Proprietary"

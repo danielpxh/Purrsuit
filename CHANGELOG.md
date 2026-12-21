@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Sprite cache: people, cars, trees and lamps are drawn once and reused each frame, in both
+  builds, so frames cost less on phones and slower computers. They look the same as before.
+- The HTML build's title and pause screens get the same Controls setting as the desktop build
+  (Auto, Touch or Keyboard). In Auto, pressing a key hides the touch controls again. The
+  setting is saved with progress, the same way in both builds.
+
+## [0.1.1] - 2026-12-21
+
+Shop Fronts.
+
+### Added
+
+- Rooftop signs on every shop, each with a large picture of what it sells.
+- Per-shop colour themes for walls, awnings, signs and windows across all 16 shops and the
+  fish market, and four awning styles (striped, scalloped, flat canopy, rainbow).
+- A sack of coffee beans in the cafe window display.
+- Touch controls in the desktop build: drag on the left to move, tap Pounce, Meow, Eyes,
+  Sprint and Sneak on the right. A key press hides them again, and any tap counts during a
+  struggle.
+- Controls (Auto, Touch, Keyboard) and Fullscreen buttons on the title and pause screens.
+- Touch tests (`purrsuit-rs/tests/touch.rs`) and a shop-front screenshot example.
+
+### Changed
+
+- Both builds got the same shop-front update and still draw the same city tile for tile.
+  Game rules and save data are unchanged.
+
 ## [0.1.0] - 2026-12-20
 
 First public version.
@@ -33,5 +62,6 @@ First public version.
 - The desktop port has no touch controls or Android/iOS packaging yet.
 - Canvas `shadowBlur` glows are approximated with gradients in the desktop port.
 
-[Unreleased]: https://github.com/danielpxh/Purrsuit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/danielpxh/Purrsuit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/danielpxh/Purrsuit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/danielpxh/Purrsuit/releases/tag/v0.1.0

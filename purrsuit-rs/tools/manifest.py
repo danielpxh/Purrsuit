@@ -90,6 +90,8 @@ SPRITES = {
     "drawTile": ("draw_tile", "13 tile types incl. water, pier, crossings"),
     "drawBuilding": ("draw_building", "houses, shops, bank, jewel store, awnings, signs, windows"),
     "drawShopGoods": ("draw_shop_goods", "per-shop window displays"),
+    "drawShopIcon": ("draw_shop_icon", "big picture of each shop's goods on its roof board"),
+    "drawAwning": ("draw_awning", "shop awnings: stripe, solid, canopy, rainbow"),
     "sign": ("sign", "shop name boards"),
     "drawFish": ("draw_fish", "fish pickup, fish stall goods, fish-treat icon"),
     "drawPropShadow": ("draw_prop_shadow", ""),
@@ -140,7 +142,7 @@ for f in ("LilitaOne-Regular.ttf", "Nunito-Bold.ttf", "Nunito-ExtraBold.ttf"):
 # --- data tables
 TABLES = {
     "SHIFTS": "SHIFTS", "PATROL": "PATROL", "UPGRADES": "UPGRADES", "CRIMES": "CRIMES", "THEMES": "theme",
-    "SHOP_NAMES": "SHOP_NAMES", "SHOP_GOODS": "shop_goods", "BLDG_COLORS": "BLDG_COLORS", "ROOF_COLORS": "ROOF_COLORS",
+    "SHOP_NAMES": "SHOP_NAMES", "SHOP_GOODS": "shop_goods", "SHOP_LOOKS": "shop_look", "BLDG_COLORS": "BLDG_COLORS", "ROOF_COLORS": "ROOF_COLORS",
     "SKINS": "SKINS", "HAIRS": "HAIRS", "SHIRTS": "SHIRTS", "PANTS": "PANTS", "CAT_LOOKS": "CAT_LOOKS", "CAT": "cat_look",
     "BUBBLE_SAYS": "says", "THEME_COLS": "theme_cols", "TL": "tl", "T": "T", "FH": "FH", "NBX": "NBX", "INK": "INK",
     "SAVE_KEY": "SAVE_KEY",

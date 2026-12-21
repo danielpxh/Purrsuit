@@ -65,13 +65,19 @@ const UI = {
         const box = document.getElementById('savecode');
         const data = decodeSave(box.value);
         if (!data) { this.msg('That code did not work. Check it and try again.'); Sound.play('wrong'); break; }
-        const d = defaultSave(); g.save = Object.assign(d, data); g.save.upg = Object.assign(d.upg, data.upg || {}); setCatLook(g.save.look || 'tabby'); g.persist(); Sound.play('uiok'); this.show('shop'); this.msg('Progress loaded on this device.');
+        const d = defaultSave(); g.save = Object.assign(d, data); g.save.upg = Object.assign(d.upg, data.upg || {}); setCatLook(g.save.look || 'tabby'); Input.setMode(g.save.controls); g.persist(); Sound.play('uiok'); this.show('shop'); this.msg('Progress loaded on this device.');
         break;
       }
       case 'sound': g.save.sound = !g.save.sound; Sound.setEnabled(g.save.sound); g.persist(); this.show(this.cur); break;
       case 'music': g.save.music = !g.save.music; Sound.setMusic(g.save.music); g.persist(); this.show(this.cur); break;
       case 'shake': g.save.shake = !g.save.shake; g.persist(); this.show(this.cur); break;
-      case 'reset': if (this.confirmReset) { g.save = defaultSave(); g.persist(); this.confirmReset = false; this.show('title'); } else { this.confirmReset = true; this.show('shop'); } break;
+      case 'controls': {
+        const m = { auto: 'touch', touch: 'keys', keys: 'auto' }[Input.mode] || 'auto';
+        if (m === 'auto') delete g.save.controls; else g.save.controls = m;
+        g.persist(); Input.setMode(m);
+        this.show(this.cur); break;
+      }
+      case 'reset': if (this.confirmReset) { g.save = defaultSave(); Input.setMode('auto'); g.persist(); this.confirmReset = false; this.show('title'); } else { this.confirmReset = true; this.show('shop'); } break;
     }
   },
   msg(t) { const el = document.getElementById('savemsg'); if (el) el.textContent = t; },
@@ -87,7 +93,8 @@ const UI = {
     return `<div class="toggles">
       <button class="chip" data-act="sound" aria-pressed="${s.sound}">Sound ${s.sound ? 'on' : 'off'}</button>
       <button class="chip" data-act="music" aria-pressed="${s.music}">Music ${s.music ? 'on' : 'off'}</button>
-      <button class="chip" data-act="shake" aria-pressed="${s.shake}">Screen shake ${s.shake ? 'on' : 'off'}</button></div>`;
+      <button class="chip" data-act="shake" aria-pressed="${s.shake}">Screen shake ${s.shake ? 'on' : 'off'}</button>
+      <button class="chip" data-act="controls" title="Auto shows touch controls after you touch the screen">Controls: ${{ auto: 'Auto', touch: 'Touch', keys: 'Keyboard' }[Input.mode]}</button></div>`;
   },
   title() {
     const s = this.g.save, total = s.stars.reduce((a, b) => a + b, 0);
@@ -274,11 +281,11 @@ const Touch = {
       knob.style.transform = `translate(${dx}px,${dy}px)`;
       Input.touch.jx = Math.abs(dx) < 6 ? 0 : dx / R; Input.touch.jy = Math.abs(dy) < 6 ? 0 : dy / R;
     };
-    const enable = () => { if (!Input.usingTouch) { Input.usingTouch = true; document.body.classList.add('touch'); } };
+    const enable = () => { if (!Input.lastTouch || !Input.usingTouch) Input.noteTouch(); };
     addEventListener('touchstart', enable, { passive: true });
     root.addEventListener('touchstart', e => {
       enable(); Sound.unlock();
-      if (game.state !== 'play') return;
+      if (game.state !== 'play' || !Input.usingTouch) return;
       for (const t of e.changedTouches) {
         const b = t.target.closest && t.target.closest('[data-b]');
         if (b) { const n = b.dataset.b; Input.touch.btn[n] = true; Input.touch.tap[n] = true; b.classList.add('down'); if (game.qte) game.tapAny = true; continue; }
@@ -303,8 +310,11 @@ const Touch = {
       root.querySelectorAll('[data-b]').forEach(b => { if (!held.has(b.dataset.b)) { Input.touch.btn[b.dataset.b] = false; b.classList.remove('down'); } });
     };
     root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
-    // mouse clicks on the clock-out pill for desktop users too
-    document.getElementById('cv').addEventListener('click', e => { const cb = game.clockBtn; if (game.state === 'play' && game.quotaMet && cb && e.clientX > cb.x && e.clientX < cb.x + cb.w && e.clientY > cb.y && e.clientY < cb.y + cb.h) Input.touch.tap.clockout = true; });
+    // mouse clicks on the clock-out pill for desktop users too (also through the touch
+    // layer when touch controls are switched on by hand)
+    const clockClick = e => { const cb = game.clockBtn; if (game.state === 'play' && game.quotaMet && cb && e.clientX > cb.x && e.clientX < cb.x + cb.w && e.clientY > cb.y && e.clientY < cb.y + cb.h) Input.touch.tap.clockout = true; };
+    document.getElementById('cv').addEventListener('click', clockClick);
+    root.addEventListener('click', e => { if (e.target === root) clockClick(e); else if (e.target.id === 'tpause' && e.detail) Input.touch.tap.pause = true; });
   }
 };
 
@@ -315,7 +325,7 @@ async function boot(data) {
   const game = new Game(cv); GAME = game;
   game.loadSave(data || {});
   setCatLook(game.save.look || 'tabby');
-  Input.init(); UI.init(game); Touch.init(game);
+  Input.init(); Input.setMode(game.save.controls); UI.init(game); Touch.init(game);
   try { await Promise.race([Promise.all([document.fonts.load('20px "Lilita One"'), document.fonts.load('700 14px Nunito')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
   game.buildWorld(SHIFTS[0], 99); game.state = 'title';
   document.getElementById('loading').remove();

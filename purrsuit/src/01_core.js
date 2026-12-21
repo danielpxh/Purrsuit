@@ -37,11 +37,25 @@ const Input = {
   touch: { jx: 0, jy: 0, btn: Object.create(null), tap: Object.create(null) },
   pad: { x: 0, y: 0, btn: [], prev: [] },
   usingTouch: false,
+  // Settings > Controls: 'auto' shows the touch controls after a touch and hides them after
+  // a key press; 'touch' and 'keys' fix the choice. Stored as save.controls (left out for
+  // auto), the same key the desktop build uses.
+  mode: 'auto', lastTouch: false,
+  setMode(m) { this.mode = ['touch', 'keys'].includes(m) ? m : 'auto'; this.refreshMode(); },
+  noteTouch() { this.lastTouch = true; this.refreshMode(); },
+  noteKeys() { this.lastTouch = false; this.refreshMode(); },
+  refreshMode() {
+    const on = this.mode === 'touch' || (this.mode === 'auto' && this.lastTouch);
+    if (!on) { this.touch.jx = this.touch.jy = 0; this.touch.btn = Object.create(null); }
+    this.usingTouch = on;
+    if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('touch', on);
+  },
   init() {
     addEventListener('keydown', e => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (!this.down[e.code]) this.pressed[e.code] = true;
       this.down[e.code] = true;
+      if (this.usingTouch) this.noteKeys();
       Sound.unlock();
     });
     addEventListener('keyup', e => { this.down[e.code] = false; });

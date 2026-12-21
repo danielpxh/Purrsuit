@@ -1,5 +1,24 @@
 # Release notes
 
+## Purrsuit 0.1.1: Shop Fronts
+
+*December 21, 2026*
+
+Every shop in town now looks like the shop it is.
+
+- **A sign on every roof.** Each shop has a board on its roof with a big picture of what it
+  sells: a steaming coffee cup at the cafe, a loaf at the bakery, a teddy bear at the toy shop,
+  a vinyl record at the record store, a teapot at the tea house, and so on.
+- **Shop fronts in their own colours.** All 16 shops plus the fish market have their own wall,
+  awning, sign and window colours, with four kinds of awning: striped, scalloped, flat canopy
+  and rainbow.
+- **Touch controls on desktop.** On a touch-screen laptop or tablet PC, touch the screen and the
+  on-screen controls appear. Drag on the left to move, and tap Pounce, Meow, Eyes, Sprint and
+  Sneak on the right. Press a key and they hide again.
+- **Controls and Fullscreen settings** on the title and pause screens.
+
+The rules haven't changed, and your saved progress carries over.
+
 ## Purrsuit 0.1.0: Officer Whiskers reports for duty
 
 *December 20, 2026*
