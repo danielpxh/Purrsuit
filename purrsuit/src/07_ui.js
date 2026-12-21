@@ -15,6 +15,10 @@ function decodeSave(code) {
     return obj && typeof obj === 'object' && Array.isArray(obj.stars) ? obj : null;
   } catch (e) { return null; }
 }
+// iPhone Safari has no fullscreen for pages (and none inside itch.io's frame), so the
+// Fullscreen chip only shows where the browser offers it; F11 still works on desktop.
+const canFullscreen = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const UI = {
   el: null, cur: null, titleCat: null,
   init(game) {
@@ -71,6 +75,12 @@ const UI = {
       case 'sound': g.save.sound = !g.save.sound; Sound.setEnabled(g.save.sound); g.persist(); this.show(this.cur); break;
       case 'music': g.save.music = !g.save.music; Sound.setMusic(g.save.music); g.persist(); this.show(this.cur); break;
       case 'shake': g.save.shake = !g.save.shake; g.persist(); this.show(this.cur); break;
+      case 'fullscreen': {
+        const d = document, el = d.documentElement;
+        if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+        else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) { const p = req.call(el); if (p && p.catch) p.catch(() => { }); } }
+        break;
+      }
       case 'controls': {
         const m = { auto: 'touch', touch: 'keys', keys: 'auto' }[Input.mode] || 'auto';
         if (m === 'auto') delete g.save.controls; else g.save.controls = m;
@@ -94,12 +104,14 @@ const UI = {
       <button class="chip" data-act="sound" aria-pressed="${s.sound}">Sound ${s.sound ? 'on' : 'off'}</button>
       <button class="chip" data-act="music" aria-pressed="${s.music}">Music ${s.music ? 'on' : 'off'}</button>
       <button class="chip" data-act="shake" aria-pressed="${s.shake}">Screen shake ${s.shake ? 'on' : 'off'}</button>
+      ${canFullscreen() ? `<button class="chip" data-act="fullscreen" aria-pressed="${isFullscreen()}">Fullscreen ${isFullscreen() ? 'on' : 'off'}</button>` : ''}
       <button class="chip" data-act="controls" title="Auto shows touch controls after you touch the screen">Controls: ${{ auto: 'Auto', touch: 'Touch', keys: 'Keyboard' }[Input.mode]}</button></div>`;
   },
   title() {
     const s = this.g.save, total = s.stars.reduce((a, b) => a + b, 0);
     return `<div class="title-wrap">
       <div class="title-left">
+        <div class="rotate-tip">Turn your phone sideways for the best view</div>
         <div class="badge-line">City Paws Police Department</div>
         <h1 class="logo">Purrsuit</h1>
         <p class="tag">Officer Whiskers is on the beat. Litterbugs, jaywalkers, taggers and thieves: nobody breaks the rules on these streets.</p>
@@ -332,6 +344,7 @@ async function boot(data) {
   UI.show('title');
   Music.start('menu');
   window.claude?.hot?.snapshot?.(() => ({ save: game.save }));
+  for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { if (UI.cur === 'title' || UI.cur === 'pause') UI.show(UI.cur); });
   addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'play') game.pause(); });
   let last = performance.now();
   const frame = now => {

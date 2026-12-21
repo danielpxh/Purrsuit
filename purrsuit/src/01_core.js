@@ -51,6 +51,12 @@ const Input = {
     if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('touch', on);
   },
   init() {
+    // Phones and tablets: a coarse primary pointer (finger) means touch from the start, so
+    // Auto shows the touch layout before the first tap. Touch-screen laptops have a fine
+    // primary pointer and still wait for a touch.
+    try { if (matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(hover: hover)').matches)) this.lastTouch = true; } catch (e) { }
+    // a finger on any pointer-events browser, as a backup to touchstart
+    addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !this.usingTouch && this.mode === 'auto') this.noteTouch(); }, true);
     addEventListener('keydown', e => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (!this.down[e.code]) this.pressed[e.code] = true;

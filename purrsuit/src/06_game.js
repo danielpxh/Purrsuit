@@ -27,6 +27,9 @@ class Game {
     this.time = 0; this.cam = { x: 0, y: 0, z: 1, punch: 0 }; this.trauma = 0;
     this.fx = new FX();
     this.resize(); addEventListener('resize', () => this.resize());
+    // phones: the visible area changes with the address bar and after rotating, sometimes without a window resize
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => this.resize());
+    addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250));
   }
   /* ---------- persistence ---------- */
   loadSave(extra) {
@@ -46,6 +49,7 @@ class Game {
     };
   }
   resize() {
+    if (this.vw === innerWidth && this.vh === innerHeight && this.cv.width) return;
     let dpr = Math.min(2, window.devicePixelRatio || 1);
     if (innerWidth * innerHeight * dpr * dpr > 3.2e6) dpr = Math.max(1, Math.sqrt(3.2e6 / (innerWidth * innerHeight)));
     this.dpr = dpr; this.vw = innerWidth; this.vh = innerHeight;

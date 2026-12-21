@@ -1,6 +1,6 @@
 # Purrsuit: Whisker Beat — release notes
 
-## Next version (not released yet)
+## Version 0.1.2 — Fits Every Screen (21 December 2026)
 
 - **Smoother on phones and slower computers.** People, cars, trees and lamps are drawn
   once and then reused, so each frame does less work. They look the same as before.
@@ -8,6 +8,11 @@
   get the same Controls button as the desktop version: Auto, Touch or Keyboard. In Auto,
   pressing a key now hides the touch controls again. The setting is saved with your
   progress, the same way in both versions.
+- **The web version fits every screen.** Phones get the touch controls straight away,
+  the title screen no longer gets cut off, menus on small screens keep their main
+  buttons in view, the game fills the visible screen on iPhone, and there's a
+  Fullscreen button wherever the browser supports one. In portrait, a tip suggests
+  turning the phone sideways.
 
 Nothing about how the game plays has changed, and your saved progress carries over.
 

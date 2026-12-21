@@ -1,5 +1,24 @@
 # Release notes
 
+## Purrsuit 0.1.2: Fits Every Screen
+
+*December 21, 2026*
+
+- **The web version fits every screen.** Phones get the touch controls straight away, the
+  title screen no longer gets cut off, menus on small screens keep their main buttons in view,
+  the game fills the visible screen on iPhone, and there's a Fullscreen button wherever the
+  browser supports one. In portrait, a tip suggests turning the phone sideways.
+- **Controls setting in the web version too.** The web version's title and pause screens get
+  the same Controls button as the desktop version: Auto, Touch or Keyboard. In Auto, pressing
+  a key hides the touch controls again. The setting is saved with your progress, the same way
+  in both versions.
+- **Smoother on phones and slower computers.** People, cars, trees and lamps are drawn once
+  and then reused, so each frame does less work. They look the same as before.
+
+Nothing about how the game plays has changed, and your saved progress carries over.
+
+To play in a browser, download `purrsuit-0.1.2-html.zip`, unzip it and open `index.html`.
+
 ## Purrsuit 0.1.1: Shop Fronts
 
 *December 21, 2026*

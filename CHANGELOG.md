@@ -6,13 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-21
+
+### Added
+
+- HTML build fits every screen: touch controls show straight away on phones, the title screen
+  is no longer cut off, small-screen menus keep their main buttons in view, the game fills the
+  visible screen on iPhone, a Fullscreen button appears where the browser supports it, and a
+  portrait tip suggests turning the phone sideways.
+- The HTML build's title and pause screens get the same Controls setting as the desktop build
+  (Auto, Touch or Keyboard). In Auto, pressing a key hides the touch controls again. The
+  setting is saved with progress, the same way in both builds.
+
 ### Changed
 
 - Sprite cache: people, cars, trees and lamps are drawn once and reused each frame, in both
   builds, so frames cost less on phones and slower computers. They look the same as before.
-- The HTML build's title and pause screens get the same Controls setting as the desktop build
-  (Auto, Touch or Keyboard). In Auto, pressing a key hides the touch controls again. The
-  setting is saved with progress, the same way in both builds.
 
 ## [0.1.1] - 2026-12-21
 
@@ -62,6 +71,7 @@ First public version.
 - The desktop port has no touch controls or Android/iOS packaging yet.
 - Canvas `shadowBlur` glows are approximated with gradients in the desktop port.
 
-[Unreleased]: https://github.com/danielpxh/Purrsuit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/danielpxh/Purrsuit/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/danielpxh/Purrsuit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/danielpxh/Purrsuit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/danielpxh/Purrsuit/releases/tag/v0.1.0

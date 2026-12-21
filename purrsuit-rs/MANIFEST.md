@@ -1,6 +1,6 @@
 # Purrsuit asset and data manifest
 
-Generated 2026-12-21T14:00:28Z by `tools/manifest.py`. 115 of 115 items have a Rust counterpart.
+Generated 2026-12-21T14:34:34Z by `tools/manifest.py`. 115 of 115 items have a Rust counterpart.
 
 The HTML build ships no image or sound files: every sprite is drawn with canvas code and every sound is synthesised. So the inventory below lists code-defined assets (draw routines, sound recipes, music, data tables, fonts and the save format) with where each lives in both builds. File hashes for both builds are at the end and in MANIFEST.json.
 
@@ -33,63 +33,63 @@ The HTML build ships no image or sound files: every sprite is drawn with canvas 
 | drawLitter | purrsuit/src/03_art.js:966 | src/art.rs:2796 | wrappers, cans, cups |
 | drawPortrait | purrsuit/src/03_art.js:974 | src/art.rs:1947 | briefing portraits: drawn with draw_human from src/ui.rs (Ui::draw_brief) |
 | setCatLook | purrsuit/src/03_art.js:801 | src/art.rs:2297 | coat colours |
-| drawHUD (all HUD widgets) | purrsuit/src/06_game.js:695 | src/game.rs:2390 | timer, trust bar, quota paws, boss panel, clock-out pill, score/combo, minimap, ability buttons, toasts, tips, arrows, banner |
-| drawQTE | purrsuit/src/06_game.js:695 | src/game.rs:2841 | struggle meter |
-| drawMinimap / renderMinimap | purrsuit/src/06_game.js:63 | src/game.rs:2346 |  |
-| drawLighting | purrsuit/src/06_game.js:685 | src/game.rs:2279 | night darkness with light holes plus additive lamp glows |
-| drawDecals | purrsuit/src/06_game.js:656 | src/game.rs:2032 | graffiti, reports, pickups, marbles |
-| drawOverheads | purrsuit/src/06_game.js:682 | src/game.rs:2175 | awareness rings, ! marks, speech bubbles |
-| drawCatFull | purrsuit/src/06_game.js:676 | src/game.rs:1983 | trail, cooldown ring, stamina pie, dizzy stars |
+| drawHUD (all HUD widgets) | purrsuit/src/06_game.js:699 | src/game.rs:2390 | timer, trust bar, quota paws, boss panel, clock-out pill, score/combo, minimap, ability buttons, toasts, tips, arrows, banner |
+| drawQTE | purrsuit/src/06_game.js:699 | src/game.rs:2841 | struggle meter |
+| drawMinimap / renderMinimap | purrsuit/src/06_game.js:67 | src/game.rs:2346 |  |
+| drawLighting | purrsuit/src/06_game.js:689 | src/game.rs:2279 | night darkness with light holes plus additive lamp glows |
+| drawDecals | purrsuit/src/06_game.js:660 | src/game.rs:2032 | graffiti, reports, pickups, marbles |
+| drawOverheads | purrsuit/src/06_game.js:686 | src/game.rs:2175 | awareness rings, ! marks, speech bubbles |
+| drawCatFull | purrsuit/src/06_game.js:680 | src/game.rs:1983 | trail, cooldown ring, stamina pie, dizzy stars |
 | FX particles | purrsuit/src/05_fx.js:2 | src/fx.rs:50 | dust, sparks, puffs, smoke, sweat, hearts, stars, confetti, feathers, spray, rings, paper, coins, floating text |
-| title badge + cat (UI.animTitle) | purrsuit/src/07_ui.js:121 | src/ui.rs:563 |  |
+| title badge + cat (UI.animTitle) | purrsuit/src/07_ui.js:133 | src/ui.rs:563 |  |
 | svgStar / svgFish (menu icons) | purrsuit/src/07_ui.js:2 | src/art.rs:1266 | menu icons: stars drawn with Canvas::star5, fish with draw_fish |
 
 ## Sounds (33)
 
 | Item | HTML build | Rust port | Notes |
 |---|---|---|---|
-| step | purrsuit/src/01_core.js:187 | src/audio.rs:680 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| pounce | purrsuit/src/01_core.js:99 | src/audio.rs:681 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| windup | purrsuit/src/01_core.js:191 | src/audio.rs:685 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| land | purrsuit/src/01_core.js:192 | src/audio.rs:686 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| tackle | purrsuit/src/01_core.js:193 | src/audio.rs:690 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| book | purrsuit/src/01_core.js:197 | src/audio.rs:695 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| ticket | purrsuit/src/01_core.js:198 | src/audio.rs:700 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| coin | purrsuit/src/01_core.js:199 | src/audio.rs:705 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| litter | purrsuit/src/01_core.js:200 | src/audio.rs:709 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| wrong | purrsuit/src/01_core.js:201 | src/audio.rs:713 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| alert | purrsuit/src/01_core.js:202 | src/audio.rs:717 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| report | purrsuit/src/01_core.js:203 | src/audio.rs:721 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| alarm | purrsuit/src/01_core.js:204 | src/audio.rs:726 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| honk | purrsuit/src/01_core.js:205 | src/audio.rs:731 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| spray | purrsuit/src/01_core.js:206 | src/audio.rs:738 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| whistle | purrsuit/src/01_core.js:207 | src/audio.rs:744 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| smoke | purrsuit/src/01_core.js:208 | src/audio.rs:750 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| flap | purrsuit/src/01_core.js:209 | src/audio.rs:754 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| qtick | purrsuit/src/01_core.js:210 | src/audio.rs:762 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| qhit | purrsuit/src/01_core.js:211 | src/audio.rs:763 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| qmiss | purrsuit/src/01_core.js:212 | src/audio.rs:767 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| ui | purrsuit/src/01_core.js:213 | src/audio.rs:768 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| uiok | purrsuit/src/01_core.js:214 | src/audio.rs:769 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| star | purrsuit/src/01_core.js:215 | src/audio.rs:773 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| catnip | purrsuit/src/01_core.js:216 | src/audio.rs:777 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| splash | purrsuit/src/01_core.js:217 | src/audio.rs:782 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| slip | purrsuit/src/01_core.js:218 | src/audio.rs:783 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| win | purrsuit/src/01_core.js:219 | src/audio.rs:784 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| lose | purrsuit/src/01_core.js:220 | src/audio.rs:789 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| escape | purrsuit/src/01_core.js:221 | src/audio.rs:794 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| shout | purrsuit/src/01_core.js:222 | src/audio.rs:795 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| purr | purrsuit/src/01_core.js:223 | src/audio.rs:796 | synthesised (Web Audio in HTML, software mixer in Rust) |
-| meow | purrsuit/src/01_core.js:164 | src/audio.rs:643 | pitched cat voice, spatialised |
+| step | purrsuit/src/01_core.js:193 | src/audio.rs:680 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| pounce | purrsuit/src/01_core.js:105 | src/audio.rs:681 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| windup | purrsuit/src/01_core.js:197 | src/audio.rs:685 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| land | purrsuit/src/01_core.js:198 | src/audio.rs:686 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| tackle | purrsuit/src/01_core.js:199 | src/audio.rs:690 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| book | purrsuit/src/01_core.js:203 | src/audio.rs:695 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| ticket | purrsuit/src/01_core.js:204 | src/audio.rs:700 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| coin | purrsuit/src/01_core.js:205 | src/audio.rs:705 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| litter | purrsuit/src/01_core.js:206 | src/audio.rs:709 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| wrong | purrsuit/src/01_core.js:207 | src/audio.rs:713 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| alert | purrsuit/src/01_core.js:208 | src/audio.rs:717 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| report | purrsuit/src/01_core.js:209 | src/audio.rs:721 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| alarm | purrsuit/src/01_core.js:210 | src/audio.rs:726 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| honk | purrsuit/src/01_core.js:211 | src/audio.rs:731 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| spray | purrsuit/src/01_core.js:212 | src/audio.rs:738 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| whistle | purrsuit/src/01_core.js:213 | src/audio.rs:744 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| smoke | purrsuit/src/01_core.js:214 | src/audio.rs:750 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| flap | purrsuit/src/01_core.js:215 | src/audio.rs:754 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| qtick | purrsuit/src/01_core.js:216 | src/audio.rs:762 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| qhit | purrsuit/src/01_core.js:217 | src/audio.rs:763 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| qmiss | purrsuit/src/01_core.js:218 | src/audio.rs:767 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| ui | purrsuit/src/01_core.js:219 | src/audio.rs:768 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| uiok | purrsuit/src/01_core.js:220 | src/audio.rs:769 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| star | purrsuit/src/01_core.js:221 | src/audio.rs:773 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| catnip | purrsuit/src/01_core.js:222 | src/audio.rs:777 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| splash | purrsuit/src/01_core.js:223 | src/audio.rs:782 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| slip | purrsuit/src/01_core.js:224 | src/audio.rs:783 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| win | purrsuit/src/01_core.js:225 | src/audio.rs:784 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| lose | purrsuit/src/01_core.js:226 | src/audio.rs:789 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| escape | purrsuit/src/01_core.js:227 | src/audio.rs:794 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| shout | purrsuit/src/01_core.js:228 | src/audio.rs:795 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| purr | purrsuit/src/01_core.js:229 | src/audio.rs:796 | synthesised (Web Audio in HTML, software mixer in Rust) |
+| meow | purrsuit/src/01_core.js:170 | src/audio.rs:643 | pitched cat voice, spatialised |
 
 ## Musics (4)
 
 | Item | HTML build | Rust port | Notes |
 |---|---|---|---|
-| day | purrsuit/src/01_core.js:230 | src/audio.rs:165 | sequenced in the audio thread (Mood::Day) |
-| night | purrsuit/src/01_core.js:243 | src/audio.rs:165 | sequenced in the audio thread (Mood::Night) |
+| day | purrsuit/src/01_core.js:236 | src/audio.rs:165 | sequenced in the audio thread (Mood::Day) |
+| night | purrsuit/src/01_core.js:249 | src/audio.rs:165 | sequenced in the audio thread (Mood::Night) |
 | boss | purrsuit/src/00_head.html:7 | src/audio.rs:165 | sequenced in the audio thread (Mood::Boss) |
-| menu | purrsuit/src/01_core.js:243 | src/audio.rs:165 | sequenced in the audio thread (Mood::Menu) |
+| menu | purrsuit/src/00_head.html:67 | src/audio.rs:165 | sequenced in the audio thread (Mood::Menu) |
 
 ## Fonts (3)
 
@@ -159,20 +159,20 @@ The HTML build ships no image or sound files: every sprite is drawn with canvas 
 | File | Bytes | SHA-256 |
 |---|---:|---|
 | purrsuit/design-notes.md | 3502 | `caee8ea0dfe418edc4dc5e557298cf465723bce948e58ceeeb289d1abb9ccbe1` |
-| purrsuit/purrsuit.html | 258783 | `4ff7b53bd13a1e8c3bbd4fe66862bf8068d322cf1558df68cd6a44ec3b05b612` |
+| purrsuit/purrsuit.html | 263422 | `879bfee3c1676cee13921b2b7ac9f20e2030c667961993dccc1bce7a65b75394` |
 | purrsuit/previews/cute-cat-photo-colors.png | 95593 | `0be0c47851b3603e3499dcefa89077bb3c258e69614c7791d9697010cf08564b` |
 | purrsuit/previews/precinct-coat-and-save.png | 253883 | `f452a460dd06c5cdc7209e1099eba1d7a9987254e9a0cbae8314ac7ee09ed4a0` |
 | purrsuit/previews/shop-fronts-html.png | 172765 | `93987c73c67c3b4f14c91122a6d930ece6fa30a46be7a513b74f9ef0ffe678d4` |
 | purrsuit/previews/tabby-officer-whiskers.png | 99395 | `d67d6801547035f180cfadf5f4d65c9e42b0c4a2aadb178000604beae8d1f461` |
 | purrsuit/previews/themed-shop-window.png | 402148 | `810a6512cbba751b763e6dab98e19829559f8ed3435bc4683520d3ceefa655cc` |
-| purrsuit/src/00_head.html | 11771 | `1987413172ee988f7101fcf8f97a5b2f0fc9e39b190e6d3cd0fc1822881df0a3` |
-| purrsuit/src/01_core.js | 21124 | `0af42352cbdc594c3edf4e87d715010cfe32c8f6bd6da48264702ea9d4f0549c` |
+| purrsuit/src/00_head.html | 14253 | `d85125ec6b5e36f8e9129260992a5462502adbb1dd3373685b79c61c5f34c27f` |
+| purrsuit/src/01_core.js | 21745 | `e11a687908153c81a3ccad8567df0ee27cc7d538c9184e2ddc53af309b0f5a6b` |
 | purrsuit/src/02_world.js | 21209 | `5e6b19da5117e06b8ae4d7a99d53e3708bd7ae899ca7bed72d6fa7dba578f9ac` |
 | purrsuit/src/03_art.js | 72965 | `28aba89e815fe4ae88a382131790b12b0cdd54da379cb7ddf07bae35d7deb1bd` |
 | purrsuit/src/04_entities.js | 33448 | `82f43d5ac25f8b871e73dcabec65fb2f5e687c85ac5c3335b0e6351ff1bd7bbf` |
 | purrsuit/src/05_fx.js | 5916 | `2c55189e267420c1b90bf7ed3fd1cddcf0e4e421fceb815194b6bfc2c85f67f9` |
-| purrsuit/src/06_game.js | 68990 | `273f3b6be2e6c1f742344035b11b606a26c3bd472dfff42573f225007830480d` |
-| purrsuit/src/07_ui.js | 23326 | `14b7942f19fd0ac98eb00598dac56d742cd37dc9f5399650121bd79595ae2845` |
+| purrsuit/src/06_game.js | 69371 | `a5a67743b197f6c7b97668cbcf4cf560e2888f1bc7fc158aa8c976a6c222f02e` |
+| purrsuit/src/07_ui.js | 24481 | `e099e1ab76f549bc99a23ec8710259861548d66c3ea64762f64d17ff357afcd1` |
 | purrsuit/src/99_tail.html | 27 | `ae086d9e42383e9861bf2400ef412a8c7214cfd110b861f7fc4f465b994833cf` |
 | purrsuit/src/build.sh | 169 | `b3bbaec2477345e27eb2ea68e215b455b27caf4d44e27da24bd97d80b71b5d50` |
 
@@ -183,10 +183,10 @@ The HTML build ships no image or sound files: every sprite is drawn with canvas 
 | purrsuit-rs/.gitignore | 42 | `b51ca43816f3affd335f842f648a536dabe46c3358e738469115721df1949db8` |
 | purrsuit-rs/Cargo.lock | 8994 | `21d6d899cbeeef9451f5c3c7ae7d95d32ea93a6b8104b19af630c054936e722b` |
 | purrsuit-rs/Cargo.toml | 486 | `02bf279ecd8a332972c71573c4cf01793ec57cebc3eef14167e0ca3f6761ac60` |
-| purrsuit-rs/MANIFEST.json | 35908 | `cd752e3d7a44f4a6e1ab919bf96d49ba1cd36bf67caa30c2361788060e217995` |
-| purrsuit-rs/MANIFEST.md | 19536 | `ec98b296c65b76b3a53cac96c4d4e78b67eb1b9eda6731196fd3aae821908239` |
+| purrsuit-rs/MANIFEST.json | 36230 | `cce6cc16673b36cae84bf6030c79ad6464bc0f4ecd8a10ef6efe98e635123118` |
+| purrsuit-rs/MANIFEST.md | 19766 | `fbc40f0b85b31eecf26d22fd718fd370d9ebe446ebb0a5ee052abcfc7c244770` |
 | purrsuit-rs/README.md | 5888 | `78ad5644096ff680e9fc3fa83c2cb8af92814b80edc9a827bcb802087e0eef6a` |
-| purrsuit-rs/RELEASE_NOTES.md | 3888 | `f00020f5bb000b9da14a06395c2fff904256e4b898c9918c65f3e8b36d96f22e` |
+| purrsuit-rs/RELEASE_NOTES.md | 4247 | `51d5141876b8afdc8fc50790fff8507a97fdd277d30330e17ea64da3caeb131a` |
 | purrsuit-rs/assets/fonts/LilitaOne-Regular.ttf | 26332 | `26ad0d77404141ff7af714353cdf23c980841829dd270fc26e6c2dfcf654bd6d` |
 | purrsuit-rs/assets/fonts/Nunito-Bold.ttf | 125464 | `1a025dfce6e6e03bbe31ba82277ec5ed96df8b8dd58b3df6267269490b90b1dc` |
 | purrsuit-rs/assets/fonts/Nunito-ExtraBold.ttf | 125416 | `c5776505c7b3df3c3ca763477b795d6bbc6517760bede0462ab77d1fb44954a6` |
