@@ -1,5 +1,23 @@
 # Release notes
 
+## Purrsuit 0.1.4: Steady Buttons
+
+*December 22, 2026*
+
+- **Buttons that stay put.** The buttons at the bottom of the Precinct, briefing and results
+  screens no longer move while you scroll. Only the content above them scrolls.
+- **The Precinct keeps your place.** Buying an upgrade or a coat no longer jumps you back to the
+  top of the screen.
+- **Magpie's Return keeps your result.** Your stars and best score on the last shift are now saved.
+- **Clearer words.** The shift briefing now says "Enter to Start" and "Start Shift".
+
+The desktop source also gets the seven badges on its Precinct screen, and Start Patrol no longer
+crashes there.
+
+To play in a browser, download `purrsuit-0.1.4-html.zip`, unzip it and open `purrsuit.html`.
+
+Your saved progress carries over.
+
 ## Purrsuit 0.1.2: Fits Every Screen
 
 *December 21, 2026*

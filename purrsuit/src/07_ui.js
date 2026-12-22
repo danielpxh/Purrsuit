@@ -53,9 +53,28 @@ const UI = {
       Sound.play("ui");
       this.act(b.dataset.act, b.dataset.arg);
     });
+    // The wheel still scrolls the menu when the pointer is over the fixed buttons or beside the card.
+    this.el.addEventListener(
+      "wheel",
+      (e) => {
+        const s = this.scroller();
+        if (s === this.el || s.contains(e.target) || e.ctrlKey) return;
+        s.scrollTop += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? s.clientHeight : 1);
+      },
+      { passive: true },
+    );
     addEventListener("keydown", (e) => {
       if (!this.cur) return;
       if (e.target && e.target.tagName === "INPUT") return; // typing in a box, e.g. Yes to reset
+      const s = this.scroller();
+      if (s !== this.el && !(e.target && e.target.tagName === "TEXTAREA")) {
+        const page = s.clientHeight * 0.85;
+        const to = { PageDown: s.scrollTop + page, PageUp: s.scrollTop - page, Home: 0, End: s.scrollHeight }[e.code];
+        if (to !== undefined) {
+          e.preventDefault();
+          s.scrollTop = to;
+        }
+      }
       if (e.code === "Enter") {
         const p = this.el.querySelector("[data-primary]");
         if (p) {
@@ -75,13 +94,20 @@ const UI = {
     this.cur = null;
     document.body.classList.toggle("playing", this.g.state === "play");
   },
+  // The part of the open menu that scrolls: the card body when the buttons are fixed below it.
+  scroller() {
+    return this.el.querySelector(".card-body") || this.el;
+  },
   show(name, arg) {
+    // Redrawing the same menu (buying an upgrade, loading a save) keeps your place in it.
+    const keep = this.cur === name ? this.scroller().scrollTop : 0;
     this.cur = name;
     this.el.classList.add("on");
     document.body.classList.remove("playing");
     this.el.className = "on scr-" + name;
     this.el.innerHTML = this[name](arg);
     this.el.scrollTop = 0;
+    this.scroller().scrollTop = keep;
     if (name === "title") this.mountTitleCat();
     if (name === "brief")
       this.el
@@ -403,13 +429,15 @@ const UI = {
       : d.boss
         ? "Catch the Magpie before she escapes. She breaks free twice, so you need to win three struggles."
         : `Catch ${d.quota} rule-breakers in ${Math.floor(d.time / 60)}:${String(d.time % 60).padStart(2, "0")}.`;
-    return `<div class="card wide brief" style="--c1:${THEME_COLS[d.theme][0]}">
+    return `<div class="card wide brief fixed" style="--c1:${THEME_COLS[d.theme][0]}">
+      <div class="card-body">
       <div class="head"><div><div class="kicker">${d.endless ? "Free patrol" : "Shift " + (idx + 1)} · ${d.sub}</div><h2>${d.name}</h2></div><button class="btn ghost small" data-act="play">Back</button></div>
       <p class="goal">${goal}</p>
       ${d.mission ? `<p class="goal mission">Bonus mission: ${d.mission.text}. <b>${(this.g.save.missions || {})[idx] ? "Done!" : "+30 Fish Treats"}</b></p>` : ""}
       <h3>Wanted in This Area</h3>
       <div class="wantlist">${wanted}</div>
-      <div class="row end"><span class="hint">${Input.usingTouch ? "" : "Enter to start"}</span><button class="btn big" data-act="start" data-arg="${idx}" data-primary>Start shift</button></div>
+      </div>
+      <div class="row end"><span class="hint">${Input.usingTouch ? "" : "Enter to Start"}</span><button class="btn big" data-act="start" data-arg="${idx}" data-primary>Start Shift</button></div>
     </div>`;
   },
   shop() {
@@ -422,7 +450,8 @@ const UI = {
         <div class="pips">${[0, 1, 2].map((i) => `<span class="pip ${i < lv ? "on" : ""}"></span>`).join("")}</div>
         <button class="btn ${max ? "ghost" : s.fish >= cost ? "" : "ghost"} small" ${max ? "disabled" : `data-act="buy" data-arg="${u.id}"`}>${max ? "Maxed" : `${svgFish(20)} ${cost}`}</button></div>`;
     }).join("");
-    return `<div class="card wide">
+    return `<div class="card wide fixed">
+      <div class="card-body">
       <div class="head"><div><div class="kicker">Precinct</div><h2>Upgrades</h2></div><div class="fishbank">${svgFish(30)} <b>${s.fish}</b> Fish Treats</div></div>
       <p class="goal">Earn fish treats by scoring on shifts and picking up fish around town. Spend them on better paws.</p>
       <h3>Officer Whiskers' coat</h3>
@@ -440,6 +469,7 @@ const UI = {
       <textarea id="savecode" class="savecode" rows="3" aria-label="Save code" placeholder="Paste a save code here"></textarea>
       <div class="row"><button class="btn small" data-act="copycode">Show Saved Code</button><button class="btn small blue" data-act="loadcode">Load Pasted Code</button><span id="savemsg" class="small"></span></div>
       ${this.confirmReset ? `<div class="resetbox"><p><b>This erases all your progress</b>: stars, fish treats, upgrades and saved records. It cannot be undone.</p><p>Type <b>Yes</b> below and press Erase Everything to confirm.</p><div class="row"><input id="resetyes" class="chip" style="min-width:160px;text-align:center" autocomplete="off" maxlength="3" placeholder="Yes"><button class="chip danger" data-act="reset">Erase Everything</button><button class="chip" data-act="resetcancel">Cancel</button></div></div>` : ""}
+      </div>
       <div class="row end"><button class="chip danger" data-act="reset">Reset Progress</button><button class="btn" data-act="title" data-primary>Done</button></div>
     </div>`;
   },
@@ -522,7 +552,8 @@ const UI = {
       .map(([a, b]) => `<div class="rrow"><span>${a}</span><b>${b}</b></div>`)
       .join("");
     const hasNext = r.win && typeof g.shiftIdx === "number" && g.shiftIdx + 1 < SHIFTS.length;
-    return `<div class="card wide results ${r.win ? "win" : "lose"}">
+    return `<div class="card wide results fixed ${r.win ? "win" : "lose"}">
+      <div class="card-body">
       <div class="rhead">
         <div class="kicker">${d.name}</div>
         <h2>${r.win ? (d.boss ? "Case closed!" : d.endless ? "Patrol over" : "Shift complete!") : "Shift failed"}</h2>
@@ -532,6 +563,7 @@ const UI = {
         <div class="fishgain">${svgFish(26)} +${r.fish} Fish Treats</div>${r.missionNow ? `<div class="fishgain">Bonus mission complete: +30 Fish Treats</div>` : ""}${(r.earned || []).length ? `<div class="fishgain">New badge: ${r.earned.join(", ")}!</div>` : ""}
       </div>
       <div class="rcols"><div><h3>Booked</h3>${rows}</div><div><h3>Shift Report</h3>${extra}</div></div>
+      </div>
       <div class="row end">
         <button class="btn ghost" data-act="quit">Menu</button>
         <button class="btn blue" data-act="shop">Precinct</button>

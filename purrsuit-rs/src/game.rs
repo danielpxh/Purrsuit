@@ -173,15 +173,15 @@ pub struct ShiftResult {
     pub mission_now: bool,
 }
 
-/// Same badges as ACHIEVEMENTS in the web build (06_game.js). Ids and names match.
-const BADGES: [(&str, &str); 7] = [
-    ("first", "First Ticket"),
-    ("sneaky", "Silent Paws"),
-    ("combo5", "On a Roll"),
-    ("clean", "Clean Beat"),
-    ("three", "Gold Star"),
-    ("fish", "Fish Hoarder"),
-    ("magpie", "Magpie Caught"),
+/// Same badges as ACHIEVEMENTS in the web build (06_game.js). Ids, names and hints match.
+pub const BADGES: [(&str, &str, &str); 7] = [
+    ("first", "First Ticket", "Catch your first rule-breaker"),
+    ("sneaky", "Silent Paws", "Catch someone before they notice you"),
+    ("combo5", "On a Roll", "Reach a combo of 5"),
+    ("clean", "Clean Beat", "Finish a shift with full city trust"),
+    ("three", "Gold Star", "Earn three stars on a shift"),
+    ("fish", "Fish Hoarder", "Earn 200 fish treats in total"),
+    ("magpie", "Magpie Caught", "Win the night heist"),
 ];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -1890,6 +1890,13 @@ impl Game {
             if win && i == n - 1 {
                 s.unlocked = n;
             }
+            // Saves hold five entries, like the web build's, so make room for a later shift.
+            if s.stars.len() <= idx {
+                s.stars.resize(idx + 1, 0);
+            }
+            if s.best.len() <= idx {
+                s.best.resize(idx + 1, 0);
+            }
             if stars > s.stars[idx] {
                 s.stars[idx] = stars;
             }
@@ -1903,7 +1910,7 @@ impl Game {
         self.save.extra.insert("fishTotal".into(), serde_json::Value::from(fish_total));
         let mut badges = self.save.extra.get("badges").and_then(|v| v.as_object().cloned()).unwrap_or_default();
         let mut earned = Vec::new();
-        for (id, name) in BADGES {
+        for (id, name, _) in BADGES {
             if badges.contains_key(id) {
                 continue;
             }
@@ -3140,6 +3147,18 @@ mod return_tests {
         assert!(last.boss && last.hard);
         assert!(!SHIFTS[4].hard, "the first heist stays the normal fight");
         assert_eq!(mission_text(last.name), Some("Win with at least 80 city trust left"));
+    }
+
+    #[test]
+    fn finishing_the_last_shift_saves_its_stars_and_best_score() {
+        let mut g = Game::new(crate::audio::Sound::new(None), Save::default());
+        assert_eq!(g.save.stars.len(), 5, "saves start with the web build's five entries");
+        g.start_shift(Some(5));
+        g.caught = 1;
+        g.score = 7000;
+        g.end_shift(true, None);
+        assert!(g.save.stars[5] >= 1);
+        assert_eq!(g.save.best[5], g.score);
     }
 }
 

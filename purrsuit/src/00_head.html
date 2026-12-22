@@ -64,12 +64,14 @@ h3{font-size:20px;margin:18px 0 10px}
   .logo{font-size:clamp(44px,15vh,84px);-webkit-text-stroke:8px var(--ink);text-shadow:0 6px 0 var(--ink);margin:6px 0 8px}.tag{font-size:14px}.meta{margin-top:8px}
   .badge-line{font-size:12px;padding:2px 10px}.btn{font-size:16px;padding:9px 14px;min-height:40px}.btn.big{font-size:18px;padding:10px 18px}.chip{min-height:34px;padding:5px 11px;font-size:13px}.row{gap:8px;margin-top:10px}}
 @media(max-height:400px) and (min-aspect-ratio:4/3){.tag{display:none}}
-/* each menu's action row (Done, Start shift, Next shift...) stays in view at the bottom when a card is taller than the screen */
-.card>.row.end:last-child{position:sticky;bottom:0;z-index:3;background:var(--paper);margin:18px calc(-1 * var(--pad)) calc(-1 * var(--pad));padding:10px var(--pad) var(--pad);border-radius:0 0 19px 19px}
+/* menus with an action row (Done, Start Shift, Next Shift...): the card never grows past the screen, only .card-body scrolls, so the row below it never moves */
+.card.fixed{display:flex;flex-direction:column;max-height:100%;padding:0;overflow:hidden}
+.card-body{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--pad)}
+.card.fixed>.row.end{flex:none;margin:0;padding:12px var(--pad) 18px;border-top:2px solid #e4e0ee;background:var(--paper)}
 /* short screens (phones, small embeds): tighter cards */
-@media(max-height:600px){.card{--pad:14px;border-radius:18px}h2{font-size:clamp(24px,7vh,34px)}.row{margin-top:10px}.card>.row.end:last-child{margin-top:10px;border-top:2px solid #e4e0ee;border-radius:0 0 15px 15px}
+@media(max-height:600px){.card{--pad:14px;border-radius:18px}h2{font-size:clamp(24px,7vh,34px)}.row{margin-top:10px}.card.fixed>.row.end{margin:0;padding:8px var(--pad) 12px}
   .bigstars svg{width:40px;height:40px}}
-@media(max-width:600px){.card{--pad:14px}.card>.row.end:last-child{border-top:2px solid #e4e0ee}}
+@media(max-width:600px){.card{--pad:14px}}
 /* short landscape: smaller touch buttons so they cover less of the street */
 @media(max-height:430px){#tbtns{transform:scale(.8);transform-origin:100% 100%}}
 /* shift select */

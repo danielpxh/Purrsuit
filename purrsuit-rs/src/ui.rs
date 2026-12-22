@@ -7,7 +7,7 @@
 use crate::art::{self, CAT_LOOKS};
 use crate::canvas::{Align, Baseline, Canvas, FontId};
 use crate::entities::{crime, Cat, Human};
-use crate::game::{mission_text, wrap, Game, State, COAT_COSTS, PATROL, SHIFTS, UPGRADES};
+use crate::game::{mission_text, wrap, Game, State, BADGES, COAT_COSTS, PATROL, SHIFTS, UPGRADES};
 use crate::save::{self, decode_save, encode_save};
 use crate::util::*;
 
@@ -413,7 +413,7 @@ impl Ui {
             Screen::Title => (1100.0, 640.0),
             Screen::Select => (1000.0, 600.0),
             Screen::Brief(_) => (1000.0, 660.0),
-            Screen::Shop => (1000.0, 800.0),
+            Screen::Shop => (1200.0, 840.0),
             Screen::Help => (1000.0, 640.0),
             Screen::Pause => (420.0, 494.0),
             Screen::Results => (1000.0, 660.0),
@@ -727,14 +727,14 @@ impl Ui {
             if !patrol {
                 for k in 0..3 {
                     c.star5(cx + 26.0 + k as f64 * 26.0, cy + lift + 128.0, 11.0, 5.0);
-                    c.blob(if (k as i64) < s.stars[i] { SUN } else { "#e4e0ee" }, 2.0);
+                    c.blob(if (k as i64) < s.stars.get(i).copied().unwrap_or(0) { SUN } else { "#e4e0ee" }, 2.0);
                 }
             }
             let sub = if patrol {
                 if !locked { format!("Every crime, rising chaos. Best {}", s.patrol_best) } else { "Clear Shift 1 to unlock".into() }
             } else if locked {
                 "Locked: clear the previous shift".into()
-            } else if s.best[i] > 0 {
+            } else if s.best.get(i).copied().unwrap_or(0) > 0 {
                 format!("Best {}", s.best[i])
             } else if def.boss {
                 "Boss shift".into()
@@ -821,7 +821,7 @@ impl Ui {
             let pts = format!("{} pts{}", info.pts, if info.minor { ", ticket on touch" } else { ", struggles when grabbed" });
             self.text(c, &pts, tx, cy + ch - 12.0, 13.0, "#c0302a", FontId::NunitoX);
         }
-        let label = "Start shift";
+        let label = "Start Shift";
         c.font(FontId::Lilita, 24.0);
         let bw = c.measure_text(label) + 56.0;
         if !g.input.using_touch {
@@ -829,7 +829,7 @@ impl Ui {
             c.font(FontId::NunitoX, 15.0);
             c.text_align(Align::Right);
             c.fill_style(SOFT_INK);
-            c.fill_text("Enter to start", x0 + w - bw - 16.0, lh - 50.0);
+            c.fill_text("Enter to Start", x0 + w - bw - 16.0, lh - 50.0);
         }
         self.button(c, b, x0 + w - bw, lh - 84.0, label, 24.0, Style::Sun, Act::Start(idx), true, true);
     }
@@ -840,13 +840,14 @@ impl Ui {
         let (x0, y0, w) = (26.0, 26.0, lw - 52.0);
         self.head_row(c, b, x0, y0, w, "Precinct", "Upgrades", None);
         // fish bank
-        art::draw_fish(c, x0 + w - 150.0, y0 + 40.0, 1.0, "#ff8c5a", 0.0);
+        let fish = s.fish.to_string();
+        c.font(FontId::NunitoX, 15.0);
+        let label_x = x0 + w - c.measure_text("fish treats");
         c.font(FontId::Lilita, 26.0);
-        c.text_align(Align::Left);
-        c.fill_style(INK);
-        c.fill_text(&s.fish.to_string(), x0 + w - 126.0, y0 + 50.0);
-        let fw = c.measure_text(&s.fish.to_string());
-        self.text(c, "fish treats", x0 + w - 120.0 + fw, y0 + 50.0, 15.0, SOFT_INK, FontId::NunitoX);
+        let fish_x = label_x - 6.0 - c.measure_text(&fish);
+        art::draw_fish(c, fish_x - 24.0, y0 + 40.0, 1.0, "#ff8c5a", 0.0);
+        self.text(c, &fish, fish_x, y0 + 50.0, 26.0, INK, FontId::Lilita);
+        self.text(c, "fish treats", label_x, y0 + 50.0, 15.0, SOFT_INK, FontId::NunitoX);
         let mut y = self.para(c, "Earn fish treats by scoring on shifts and picking up fish around town. Spend them on better paws.", x0, y0 + 96.0, w, 16.0, INK, FontId::Nunito);
         y += 8.0;
         self.heading(c, "Officer Whiskers' coat", x0, y, 21.0, INK);
@@ -860,7 +861,7 @@ impl Ui {
         let cols = 3;
         let gap = 12.0;
         let cw = (w - gap * 2.0) / 3.0;
-        let ch = 128.0;
+        let ch = 88.0;
         for (k, u) in UPGRADES.iter().enumerate() {
             let (cx, cy) = (x0 + (k % cols) as f64 * (cw + gap), y + (k / cols) as f64 * (ch + gap));
             c.rr(cx, cy, cw, ch, 16.0);
@@ -875,9 +876,34 @@ impl Ui {
             let max = lv >= 3;
             let cost = if max { 0 } else { u.cost[lv as usize] };
             let label = if max { "Maxed".to_string() } else { format!("{} fish", cost) };
-            self.button(c, b, cx + 14.0, cy + 78.0, &label, 17.0, if !max && s.fish >= cost { Style::Sun } else { Style::Ghost }, Act::Buy(k), !max, false);
+            c.font(FontId::Lilita, 17.0);
+            let bw = c.measure_text(&label) + 32.0;
+            self.button(c, b, cx + cw - bw - 14.0, cy + 19.0, &label, 17.0, if !max && s.fish >= cost { Style::Sun } else { Style::Ghost }, Act::Buy(k), !max, false);
         }
-        y += 2.0 * (ch + gap) + 22.0;
+        y += 2.0 * (ch + gap) + 20.0;
+        self.heading(c, "Badges", x0, y, 21.0, INK);
+        y += 12.0;
+        let earned = s.extra.get("badges").and_then(|v| v.as_object());
+        let (bcols, bgap, bh) = (4, 10.0, 54.0);
+        let bw = (w - bgap * (bcols - 1) as f64) / bcols as f64;
+        for (k, (id, name, hint)) in BADGES.iter().enumerate() {
+            let got = earned.and_then(|m| m.get(*id)).and_then(|v| v.as_bool()).unwrap_or(false);
+            let (bx, by) = (x0 + (k % bcols) as f64 * (bw + bgap), y + (k / bcols) as f64 * (bh + bgap));
+            c.rr(bx, by, bw, bh, 12.0);
+            c.fill_style(if got { "#fff3c4" } else { "#f3f0fa" });
+            c.fill();
+            c.line_width(2.5);
+            c.stroke_style(if got { INK } else { "#b8b4cc" });
+            if !got {
+                c.set_line_dash(&[6.0, 4.0], 0.0);
+            }
+            c.stroke();
+            c.set_line_dash(&[], 0.0);
+            let col = if got { INK } else { SOFT_INK };
+            self.text(c, if got { name } else { "???" }, bx + 12.0, by + 22.0, 15.0, col, FontId::NunitoX);
+            self.text(c, hint, bx + 12.0, by + 42.0, 13.0, col, FontId::Nunito);
+        }
+        y += 2.0 * (bh + bgap) + 20.0;
         self.heading(c, "Offline Save", x0, y, 21.0, INK);
         y = self.para(c, "Progress is saved on this computer. To move it to another device (or to or from the web version), copy the save code and paste it there. Codes from the HTML build work here.", x0, y + 24.0, w, 14.0, INK, FontId::Nunito);
         // code box

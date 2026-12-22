@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-22
+
+### Added
+
+- Desktop build: the Precinct screen shows the seven badges, like the HTML build.
+
+### Changed
+
+- The shift briefing now says "Enter to Start" and "Start Shift", in both builds.
+- HTML build: buying an upgrade or coat keeps your place on the Precinct screen instead of
+  jumping back to the top.
+
+### Fixed
+
+- HTML build: the buttons at the bottom of the Precinct, briefing and results screens no longer
+  move while you scroll. Only the content above them scrolls.
+- Magpie's Return now saves its stars and best score, in both builds.
+- Desktop build: Start Patrol no longer crashes.
+- Desktop build: a large fish treat count no longer runs off the edge of the Precinct screen.
+
 ## [0.1.3] - 2026-12-22
 
 ### Added

@@ -1404,8 +1404,8 @@ class Game {
       if (win && idx + 1 > s.unlocked - 1 && idx + 1 < SHIFTS.length)
         s.unlocked = Math.max(s.unlocked, idx + 2);
       if (win && idx === SHIFTS.length - 1) s.unlocked = SHIFTS.length;
-      if (stars > s.stars[idx]) s.stars[idx] = stars;
-      if (this.score > s.best[idx]) {
+      if (stars > (s.stars[idx] || 0)) s.stars[idx] = stars;
+      if (this.score > (s.best[idx] || 0)) {
         s.best[idx] = this.score;
         newBest = true;
       }
