@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Desktop build: the shift list fits all six shifts and Free Patrol inside its card.
+
 ## [0.1.4] - 2026-12-22
 
 ### Added

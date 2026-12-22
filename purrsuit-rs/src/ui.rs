@@ -411,7 +411,7 @@ impl Ui {
         // layout box for this screen (virtual px), scaled to fit
         let (lw, lh) = match cur {
             Screen::Title => (1100.0, 640.0),
-            Screen::Select => (1000.0, 600.0),
+            Screen::Select => (1240.0, 600.0),
             Screen::Brief(_) => (1000.0, 660.0),
             Screen::Shop => (1200.0, 840.0),
             Screen::Help => (1000.0, 640.0),
@@ -670,12 +670,13 @@ impl Ui {
         self.card(c, 0.0, 0.0, lw, lh);
         let (x0, y0, w) = (26.0, 26.0, lw - 52.0);
         self.head_row(c, b, x0, y0, w, "", "Choose Shift to Start", Some(("Back", Act::Title)));
-        let cols = 3.0;
+        // six shifts and Free Patrol: two rows of four
+        let cols = 4;
         let gap = 14.0;
-        let cw = (w - gap * (cols - 1.0)) / cols;
+        let cw = (w - gap * (cols - 1) as f64) / cols as f64;
         let ch = 220.0;
         for i in 0..=SHIFTS.len() {
-            let (cx, cy) = (x0 + (i % 3) as f64 * (cw + gap), y0 + 84.0 + (i / 3) as f64 * (ch + gap + 6.0));
+            let (cx, cy) = (x0 + (i % cols) as f64 * (cw + gap), y0 + 84.0 + (i / cols) as f64 * (ch + gap + 6.0));
             let patrol = i == SHIFTS.len();
             let def = if patrol { &PATROL } else { &SHIFTS[i] };
             let locked = if patrol { s.unlocked < 2 } else { i as i64 >= s.unlocked };
@@ -718,7 +719,7 @@ impl Ui {
             self.text(c, &num, cx + 22.0, cy + lift + 26.0, 13.0, "#ffffff", FontId::NunitoX);
             c.text_align(Align::Right);
             c.font(FontId::NunitoX, 13.0);
-            let tod = if patrol { "Random city" } else { def.sub };
+            let tod = if patrol { "Random City" } else { def.sub };
             c.fill_style(INK);
             c.fill_text(tod, cx + cw - 13.0, cy + lift + 27.0);
             c.fill_style("#ffffff");
@@ -737,7 +738,7 @@ impl Ui {
             } else if s.best.get(i).copied().unwrap_or(0) > 0 {
                 format!("Best {}", s.best[i])
             } else if def.boss {
-                "Boss shift".into()
+                "Boss Shift".into()
             } else {
                 format!("Quota {}", def.quota)
             };
