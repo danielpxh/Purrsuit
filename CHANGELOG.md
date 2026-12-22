@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-22
+
+### Changed
+
+- The cat's meow is back to the sound it had before 0.1.3, in both builds.
+
 ### Fixed
 
 - Desktop build: the shift list fits all six shifts and Free Patrol inside its card.

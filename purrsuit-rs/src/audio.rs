@@ -640,8 +640,6 @@ impl Sound {
             bus: Bus::Sfx,
         });
     }
-    /// A cat "meow": a soft "m" hum opening into a long "eh-ow" vowel.
-    /// Pitch rises, peaks and falls; three formant filters shape the vowel.
     pub fn meow(&mut self, p: f64, vol: f64, pos: Option<(f64, f64)>) {
         if !self.ok() {
             return;
@@ -650,19 +648,18 @@ impl Sound {
         if vol < 0.01 {
             return;
         }
-        let p = p * rand(0.94, 1.06);
+        let p = p * rand(0.92, 1.08);
         self.pending.push(Voice {
             delay: 0.0,
-            dur: 0.7,
+            dur: 0.55,
             wave: Wave::Saw,
-            freq: Param::new(300.0 * p).set(0.0, 300.0 * p).lin(0.08, 520.0 * p).lin(0.28, 610.0 * p).lin(0.7, 430.0 * p),
+            freq: Param::new(380.0 * p).set(0.0, 380.0 * p).lin(0.12, 640.0 * p).lin(0.28, 560.0 * p).lin(0.5, 330.0 * p),
             detune: 0.0,
             filters: vec![
-                Filt { kind: FKind::Bandpass, freq: Param::new(700.0).lin(0.7, 500.0), q: 6.0, weight: 1.0 },
-                Filt { kind: FKind::Bandpass, freq: Param::new(2300.0).lin(0.7, 900.0), q: 7.0, weight: 0.55 },
-                Filt { kind: FKind::Bandpass, freq: Param::new(3100.0).lin(0.7, 2800.0), q: 9.0, weight: 0.25 },
+                Filt { kind: FKind::Bandpass, freq: Param::new(700.0).lin(0.14, 1700.0).lin(0.5, 900.0), q: 5.0, weight: 1.0 },
+                Filt { kind: FKind::Bandpass, freq: Param::new(2600.0).lin(0.15, 3200.0), q: 8.0, weight: 0.5 },
             ],
-            gain: Param::new(0.0001).exp(0.04, vol).set(0.42, vol * 0.9).exp(0.7, 0.0001),
+            gain: Param::new(0.0001).exp(0.05, vol).set(0.32, vol).exp(0.55, 0.0001),
             bus: Bus::Sfx,
         });
     }

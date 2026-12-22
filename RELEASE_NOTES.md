@@ -1,5 +1,17 @@
 # Release notes
 
+## Purrsuit 0.1.5: The Old Meow
+
+*December 22, 2026*
+
+- **The old meow is back.** Officer Whiskers' meow is the sound from before 0.1.3 again.
+
+In the desktop source, the shift list also fits all six shifts and Free Patrol inside its card.
+
+To play in a browser, download `purrsuit-0.1.5-html.zip`, unzip it and open `purrsuit.html`.
+
+Your saved progress carries over.
+
 ## Purrsuit 0.1.4: Steady Buttons
 
 *December 22, 2026*

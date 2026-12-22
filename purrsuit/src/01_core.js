@@ -361,76 +361,45 @@ const Sound = {
     s.start(t, Math.random() * 0.5);
     s.stop(t + dur + 0.05);
   },
-  // A cat "meow": a soft nasal "m" hum that opens into a long "eh-ow" vowel.
-  // The pitch rises, dips and falls, with a little vibrato, and three formant
-  // filters move like a real mouth shaping the vowel.
   meow(p = 1, vol = 0.35, x, y) {
     if (!this.ok()) return;
     vol *= this.sv(x, y);
     if (vol < 0.01) return;
     const c = this.ctx,
-      t = c.currentTime,
-      dur = 0.7;
-    p *= rand(0.94, 1.06);
-    const out = c.createGain();
-    out.gain.setValueAtTime(0.0001, t);
-    out.gain.exponentialRampToValueAtTime(vol, t + 0.04);
-    out.gain.setValueAtTime(vol * 0.9, t + 0.42);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const tone = c.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 3800;
-    tone.Q.value = 0.7;
-    tone.connect(out);
-    out.connect(this.sfx);
-    // Voice: a sawtooth with a bent pitch curve and vibrato.
+      t = c.currentTime;
+    p *= rand(0.92, 1.08);
     const o = c.createOscillator();
     o.type = "sawtooth";
-    o.frequency.setValueAtTime(300 * p, t);
-    o.frequency.linearRampToValueAtTime(520 * p, t + 0.08); // "m" opens to "e"
-    o.frequency.linearRampToValueAtTime(610 * p, t + 0.28); // peak of the meow
-    o.frequency.linearRampToValueAtTime(430 * p, t + dur); // falls away into "ow"
-    const lfo = c.createOscillator();
-    lfo.frequency.value = 5.5;
-    const lfoGain = c.createGain();
-    lfoGain.gain.value = 9 * p;
-    lfo.connect(lfoGain);
-    lfoGain.connect(o.frequency);
-    const vGain = c.createGain();
-    vGain.gain.value = 0.9;
-    o.connect(vGain);
-    vGain.connect(tone);
-    // Three formants (the resonances that make it sound like a vowel, not a buzz).
-    const formant = (f0, f1, q, level) => {
-      const b = c.createBiquadFilter();
-      b.type = "bandpass";
-      b.Q.value = q;
-      b.frequency.setValueAtTime(f0, t);
-      b.frequency.linearRampToValueAtTime(f1, t + dur);
-      const g = c.createGain();
-      g.gain.value = level;
-      vGain.connect(b);
-      b.connect(g);
-      g.connect(out);
-    };
-    formant(700, 500, 6, 1.0); // first formant: opens, then closes toward "ow"
-    formant(2300, 900, 7, 0.55); // second formant: the bright "e" falls to "ow"
-    formant(3100, 2800, 9, 0.25); // third formant: a little sparkle
-    // Soft breath under the start, so the first sound isn't too clean.
-    const br = c.createBufferSource();
-    const buf = c.createBuffer(1, c.sampleRate * 0.2, c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    br.buffer = buf;
-    const bg = c.createGain();
-    bg.gain.value = 0.08;
-    br.connect(bg);
-    bg.connect(out);
+    o.frequency.setValueAtTime(380 * p, t);
+    o.frequency.linearRampToValueAtTime(640 * p, t + 0.12);
+    o.frequency.linearRampToValueAtTime(560 * p, t + 0.28);
+    o.frequency.linearRampToValueAtTime(330 * p, t + 0.5);
+    const f1 = c.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.Q.value = 5;
+    f1.frequency.setValueAtTime(700, t);
+    f1.frequency.linearRampToValueAtTime(1700, t + 0.14);
+    f1.frequency.linearRampToValueAtTime(900, t + 0.5);
+    const f2 = c.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.Q.value = 8;
+    f2.frequency.setValueAtTime(2600, t);
+    f2.frequency.linearRampToValueAtTime(3200, t + 0.15);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.05);
+    g.gain.setValueAtTime(vol, t + 0.32);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    const g2 = c.createGain();
+    g2.gain.value = 0.5;
+    o.connect(f1);
+    o.connect(f2);
+    f1.connect(g);
+    f2.connect(g2);
+    g2.connect(g);
+    g.connect(this.sfx);
     o.start(t);
-    lfo.start(t);
-    br.start(t);
-    o.stop(t + dur + 0.05);
-    lfo.stop(t + dur + 0.05);
+    o.stop(t + 0.6);
   },
   play(name, x, y) {
     if (!this.ok()) return;
