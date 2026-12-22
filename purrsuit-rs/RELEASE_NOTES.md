@@ -1,6 +1,15 @@
 # Purrsuit: Whisker Beat — release notes
 
-## Version 0.1.2 — Fits Every Screen (21 December 2026)
+## Next version: 0.1.3 (not released yet)
+
+- **Clearer words everywhere.** Menu buttons and headings now use Title Case, like
+  "Start Patrol", "How to Play?", "Restart Shift" and "Shift Report". "The beat" is now
+  "Your Patrol Area", and "Beat report" is "Shift Report".
+- **A better meow.** The cat's meow starts with a soft hum and opens into a long
+  "eh-ow" with a rise, a peak and a fall in pitch, and a little wobble.
+- **Safer reset.** Reset Progress asks you to confirm before anything is erased.
+
+## Previous unreleased changes
 
 - **Smoother on phones and slower computers.** People, cars, trees and lamps are drawn
   once and then reused, so each frame does less work. They look the same as before.

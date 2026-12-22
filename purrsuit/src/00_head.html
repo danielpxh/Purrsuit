@@ -148,6 +148,8 @@ body.touch.playing #touch{display:block}
 .tb[data-b=sprint]{grid-area:sprint;background:#c8f5d4}
 #tpause{position:absolute;left:50%;transform:translateX(-50%);top:max(46px,calc(env(safe-area-inset-top) + 46px));font:14px 'Lilita One';background:rgba(255,255,255,.92);border:3px solid var(--ink);border-radius:12px;padding:5px 12px;color:var(--ink);min-height:36px}
 @media(min-width:700px){#tpause{top:auto;left:max(14px,env(safe-area-inset-left));transform:none;bottom:max(14px,env(safe-area-inset-bottom))}}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0 14px}.badge{border:2.5px dashed #b8b4cc;border-radius:12px;padding:8px 10px;background:#f3f0fa;color:#6a6a88}.badge b{display:block;font-size:15px}.badge span{font-size:12px}.badge.got{border:2.5px solid var(--ink);background:#fff3c4;color:var(--ink)}
+.touchicon{display:inline-block;min-width:1.4em;text-align:center}
 </style>
 </head>
 <body>

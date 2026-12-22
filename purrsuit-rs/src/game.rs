@@ -28,16 +28,35 @@ pub struct ShiftDef {
     pub tutorial: bool,
     pub boss: bool,
     pub endless: bool,
+    /// harder rematch: the Magpie has four hearts and works faster
+    pub hard: bool,
 }
 
-pub const SHIFTS: [ShiftDef; 5] = [
-    ShiftDef { name: "Maple Street", sub: "Morning beat", theme: "maple", time: 180.0, quota: 5, crimes: &[("litter", 3.0), ("jay", 2.0)], rate: (10.0, 6.5), max_off: 3, civ: 30, stars: (1000, 1900), tod: "morning", seed: 11, tutorial: true, boss: false, endless: false },
-    ShiftDef { name: "Market Square", sub: "Noon rush", theme: "market", time: 200.0, quota: 7, crimes: &[("litter", 2.0), ("jay", 1.0), ("tagger", 2.0), ("scooter", 1.4)], rate: (9.0, 5.5), max_off: 4, civ: 36, stars: (2200, 3800), tod: "noon", seed: 23, tutorial: false, boss: false, endless: false },
-    ShiftDef { name: "Harbor Row", sub: "Afternoon tide", theme: "harbor", time: 210.0, quota: 8, crimes: &[("litter", 1.0), ("tagger", 1.0), ("pickpocket", 2.0), ("fish", 2.2), ("scooter", 0.8)], rate: (8.5, 5.0), max_off: 4, civ: 34, stars: (3000, 5000), tod: "afternoon", seed: 37, tutorial: false, boss: false, endless: false },
-    ShiftDef { name: "Downtown Lights", sub: "Night watch", theme: "downtown", time: 220.0, quota: 8, crimes: &[("tagger", 1.5), ("pickpocket", 1.5), ("shoplifter", 2.2), ("scooter", 0.8), ("jay", 1.0)], rate: (8.5, 5.0), max_off: 5, civ: 26, stars: (3600, 6000), tod: "night", seed: 51, tutorial: false, boss: false, endless: false },
-    ShiftDef { name: "The Midnight Heist", sub: "Catch the Magpie", theme: "heist", time: 240.0, quota: 1, crimes: &[("shoplifter", 1.0), ("pickpocket", 1.0), ("tagger", 0.6)], rate: (16.0, 10.0), max_off: 3, civ: 22, stars: (5200, 8000), tod: "night", seed: 67, tutorial: false, boss: true, endless: false },
+/// Fish treats each coat costs, in the same order as CAT_LOOKS in art.rs. Tabby is free.
+pub const COAT_COSTS: [i64; 4] = [0, 40, 60, 80];
+
+/// Bonus mission text for each shift, by shift name. Same missions as the web build.
+pub fn mission_text(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "Maple Street" => "Catch 3 or more with no wrong tackles",
+        "Market Square" => "Catch 2 suspects with Silent Paws",
+        "Harbor Row" => "Pick up 5 fish treats on the street",
+        "Downtown Lights" => "Reach a combo of 4",
+        "The Midnight Heist" => "Win with at least 60 city trust left",
+        "Magpie's Return" => "Win with at least 80 city trust left",
+        _ => return None,
+    })
+}
+
+pub const SHIFTS: [ShiftDef; 6] = [
+    ShiftDef { name: "Maple Street", sub: "Morning Patrol", theme: "maple", time: 180.0, quota: 5, crimes: &[("litter", 3.0), ("jay", 2.0)], rate: (10.0, 6.5), max_off: 3, civ: 30, stars: (1000, 1900), tod: "morning", seed: 11, tutorial: true, boss: false, endless: false, hard: false },
+    ShiftDef { name: "Market Square", sub: "Noon rush", theme: "market", time: 200.0, quota: 7, crimes: &[("litter", 2.0), ("jay", 1.0), ("tagger", 2.0), ("scooter", 1.4)], rate: (9.0, 5.5), max_off: 4, civ: 36, stars: (2200, 3800), tod: "noon", seed: 23, tutorial: false, boss: false, endless: false, hard: false },
+    ShiftDef { name: "Harbor Row", sub: "Afternoon tide", theme: "harbor", time: 210.0, quota: 8, crimes: &[("litter", 1.0), ("tagger", 1.0), ("pickpocket", 2.0), ("fish", 2.2), ("scooter", 0.8)], rate: (8.5, 5.0), max_off: 4, civ: 34, stars: (3000, 5000), tod: "afternoon", seed: 37, tutorial: false, boss: false, endless: false, hard: false },
+    ShiftDef { name: "Downtown Lights", sub: "Night watch", theme: "downtown", time: 220.0, quota: 8, crimes: &[("tagger", 1.5), ("pickpocket", 1.5), ("shoplifter", 2.2), ("scooter", 0.8), ("jay", 1.0)], rate: (8.5, 5.0), max_off: 5, civ: 26, stars: (3600, 6000), tod: "night", seed: 51, tutorial: false, boss: false, endless: false, hard: false },
+    ShiftDef { name: "The Midnight Heist", sub: "Catch the Magpie", theme: "heist", time: 240.0, quota: 1, crimes: &[("shoplifter", 1.0), ("pickpocket", 1.0), ("tagger", 0.6)], rate: (16.0, 10.0), max_off: 3, civ: 22, stars: (5200, 8000), tod: "night", seed: 67, tutorial: false, boss: true, endless: false, hard: false },
+    ShiftDef { name: "Magpie's Return", sub: "Rematch at the GEMS store", theme: "heist", time: 240.0, quota: 1, crimes: &[("shoplifter", 1.2), ("pickpocket", 1.2), ("tagger", 0.6)], rate: (18.0, 11.0), max_off: 4, civ: 22, stars: (6500, 9500), tod: "night", seed: 71, tutorial: false, boss: true, endless: false, hard: true },
 ];
-pub const PATROL: ShiftDef = ShiftDef { name: "Free Patrol", sub: "Endless beat", theme: "patrol", time: f64::INFINITY, quota: 0, crimes: &[("litter", 2.0), ("jay", 1.5), ("tagger", 1.5), ("scooter", 1.0), ("pickpocket", 1.5), ("fish", 1.0), ("shoplifter", 1.5)], rate: (9.0, 3.2), max_off: 6, civ: 34, stars: (5000, 12000), tod: "noon", seed: 0, tutorial: false, boss: false, endless: true };
+pub const PATROL: ShiftDef = ShiftDef { name: "Free Patrol", sub: "Endless Patrol", theme: "patrol", time: f64::INFINITY, quota: 0, crimes: &[("litter", 2.0), ("jay", 1.5), ("tagger", 1.5), ("scooter", 1.0), ("pickpocket", 1.5), ("fish", 1.0), ("shoplifter", 1.5)], rate: (9.0, 3.2), max_off: 6, civ: 34, stars: (5000, 12000), tod: "noon", seed: 0, tutorial: false, boss: false, endless: true, hard: false };
 
 pub struct Upgrade {
     pub id: &'static str,
@@ -148,7 +167,22 @@ pub struct ShiftResult {
     pub stars: i64,
     pub fish: i64,
     pub new_best: bool,
+    /// names of badges unlocked by this shift
+    pub earned: Vec<&'static str>,
+    /// the bonus mission was finished for the first time on this shift
+    pub mission_now: bool,
 }
+
+/// Same badges as ACHIEVEMENTS in the web build (06_game.js). Ids and names match.
+const BADGES: [(&str, &str); 7] = [
+    ("first", "First Ticket"),
+    ("sneaky", "Silent Paws"),
+    ("combo5", "On a Roll"),
+    ("clean", "Clean Beat"),
+    ("three", "Gold Star"),
+    ("fish", "Fish Hoarder"),
+    ("magpie", "Magpie Caught"),
+];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum State {
@@ -854,11 +888,11 @@ impl Game {
         let easy = h.mode == "tired" || h.mode == "stunned";
         self.qte = Some(Qte {
             h: h.id,
-            need: if boss { 2 + (3 - h.hearts) } else { 1 },
+            need: if boss { 2 + (h.max_hearts - h.hearts) } else { 1 },
             hits: 0,
             ang: -PI / 2.0,
             travelled: 0.0,
-            speed: if boss { 5.2 + (3 - h.hearts) as f64 * 0.8 } else { 4.4 },
+            speed: if boss { 5.2 + (h.max_hearts - h.hearts) as f64 * 0.8 } else { 4.4 },
             zone: rand(0.6, TAU - 0.6) - PI / 2.0,
             size: (if pounce { 1.05 } else { 0.8 }) + if easy { 0.35 } else { 0.0 } - if boss { 0.15 } else { 0.0 },
             flash: 0.0,
@@ -1638,6 +1672,8 @@ impl Game {
                 let t = self.world.random_ped_tile(Some((cx, cy)), 12.0 * T, 30.0 * T, None);
                 let id = self.new_id();
                 let mut h = Human::new(id, (t.0 as f64 + 0.5) * T, (t.1 as f64 + 0.5) * T, "magpie");
+                h.max_hearts = if self.def.hard { 4 } else { 3 };
+                h.hearts = h.max_hearts;
                 h.walk = 80.0;
                 h.shop = Some(jewel);
                 let d = self.world.buildings[jewel].door;
@@ -1659,13 +1695,13 @@ impl Game {
                 if h.mode == "flee" && d < 3.4 * T && h.smoke_cd <= 0.0 {
                     g.smoke_bomb(h.x, h.y);
                     h.boost = 1.1;
-                    h.smoke_cd = rand(5.0, 7.0) - (3 - h.hearts) as f64;
+                    h.smoke_cd = rand(5.0, 7.0) - (h.max_hearts - h.hearts) as f64;
                     h.say(pick(&["Poof!", "Catch me if you can!", "Smoke and mirrors!"]), 1.2, Some("#b05aff"));
                     g.tip("smoke", "Smoke blocks your sight and slows you. Go around it!");
                 }
                 if h.mode == "flee" && d < 8.0 * T && h.marble_cd <= 0.0 {
                     g.marbles.push(Marble { x: h.x, y: h.y, t: 9.0, seed: randi(1, 100000) as u32 });
-                    h.marble_cd = rand(3.5, 5.5);
+                    h.marble_cd = if self.def.hard { rand(2.5, 4.0) } else { rand(3.5, 5.5) };
                 }
             }
         });
@@ -1758,6 +1794,31 @@ impl Game {
         self.sound.music_start(Mood::Menu);
         self.sound.music_intensity(0.0);
     }
+    /// Coat ownership lives in the unknown-key map, like the web build's `owned`.
+    pub fn owns_look(&self, look: &str) -> bool {
+        if look == "tabby" {
+            return true;
+        }
+        self.save.extra.get("owned").and_then(|v| v.get(look)).and_then(|v| v.as_bool()).unwrap_or(false)
+    }
+
+    /// Buy a coat if it is not owned yet (taking its fish treats), then wear it. Returns false if too poor.
+    pub fn buy_or_wear_look(&mut self, idx: usize) -> bool {
+        let (key, _) = crate::art::CAT_LOOKS[idx];
+        if !self.owns_look(key) {
+            let cost = COAT_COSTS[idx];
+            if self.save.fish < cost {
+                return false;
+            }
+            self.save.fish -= cost;
+            let mut owned = self.save.extra.get("owned").and_then(|v| v.as_object().cloned()).unwrap_or_default();
+            owned.insert(key.into(), serde_json::Value::Bool(true));
+            self.save.extra.insert("owned".into(), serde_json::Value::Object(owned));
+        }
+        self.set_look(key);
+        true
+    }
+
     pub fn set_look(&mut self, look: &str) {
         self.save.look = look.to_string();
         self.cat_colors = cat_look(look);
@@ -1837,9 +1898,57 @@ impl Game {
                 new_best = true;
             }
         }
+        // Lifetime fish count lives in the unknown-key map, so older and newer builds keep it.
+        let fish_total = self.save.extra.get("fishTotal").and_then(|v| v.as_i64()).unwrap_or(0) + fish;
+        self.save.extra.insert("fishTotal".into(), serde_json::Value::from(fish_total));
+        let mut badges = self.save.extra.get("badges").and_then(|v| v.as_object().cloned()).unwrap_or_default();
+        let mut earned = Vec::new();
+        for (id, name) in BADGES {
+            if badges.contains_key(id) {
+                continue;
+            }
+            let got = match id {
+                "first" => self.caught >= 1,
+                "sneaky" => self.stats_.silent >= 1,
+                "combo5" => self.stats_.max_combo >= 5,
+                "clean" => win && self.trust >= 100.0,
+                "three" => stars == 3,
+                "fish" => fish_total >= 200,
+                "magpie" => win && def.boss,
+                _ => false,
+            };
+            if got {
+                badges.insert(id.into(), serde_json::Value::Bool(true));
+                earned.push(name);
+            }
+        }
+        self.save.extra.insert("badges".into(), serde_json::Value::Object(badges));
+        // Bonus mission: pays 30 fish treats the first time it is completed.
+        let mission_done = match def.name {
+            "Maple Street" => self.caught >= 3 && self.stats_.wrong == 0,
+            "Market Square" => self.stats_.silent >= 2,
+            "Harbor Row" => self.fish_earned >= 5,
+            "Downtown Lights" => self.stats_.max_combo >= 4,
+            "The Midnight Heist" => win && self.trust >= 60.0,
+            "Magpie's Return" => win && self.trust >= 80.0,
+            _ => false,
+        };
+        let mut mission_now = false;
+        if mission_done && mission_text(def.name).is_some() {
+            let mut done = self.save.extra.get("missions").and_then(|v| v.as_object().cloned()).unwrap_or_default();
+            let key = self.shift_idx.map(|i| i.to_string()).unwrap_or_default();
+            if !done.contains_key(&key) {
+                done.insert(key, serde_json::Value::Bool(true));
+                mission_now = true;
+                self.save.fish += 30;
+                let total = self.save.extra.get("fishTotal").and_then(|v| v.as_i64()).unwrap_or(0) + 30;
+                self.save.extra.insert("fishTotal".into(), serde_json::Value::from(total));
+            }
+            self.save.extra.insert("missions".into(), serde_json::Value::Object(done));
+        }
         self.persist();
         let why = why.unwrap_or_else(|| if win { "Shift complete".into() } else { "Shift failed".into() });
-        self.result = Some(ShiftResult { win, why, stars, fish, new_best });
+        self.result = Some(ShiftResult { win, why, stars, fish, new_best, earned, mission_now });
         self.sound.play(if win { "win" } else { "lose" }, None);
         self.sound.music_intensity(0.0);
         self.results_delay = 0.4;
@@ -2453,7 +2562,7 @@ impl Game {
                 g.fill_style("#5a2a8a");
                 g.fill_text("MAGPIE", pad + 10.0, qy + 14.0);
                 if let Some(bh) = self.boss_h.and_then(|id| self.humans.iter().find(|h| h.id == id)) {
-                    for i in 0..3 {
+                    for i in 0..bh.max_hearts {
                         g.star(pad + tw - 16.0 - i as f64 * 16.0, qy + 14.0, 6.5, 2.8, 4, -PI / 2.0);
                         g.blob(if (i as i32) < bh.hearts { "#b05aff" } else { "#d8d0e8" }, 1.3);
                     }
@@ -2506,7 +2615,7 @@ impl Game {
                 };
                 g.fill_text(label, qx + 12.0, mid);
                 if let Some(h) = bh {
-                    for i in 0..3 {
+                    for i in 0..h.max_hearts {
                         g.star(qx + qw - 22.0 - i as f64 * if m { 18.0 } else { 22.0 }, mid, if m { 7.0 } else { 9.0 }, if m { 3.0 } else { 4.0 }, 4, -PI / 2.0);
                         g.blob(if (i as i32) < h.hearts { "#b05aff" } else { "#d8d0e8" }, 1.5);
                     }
@@ -2940,3 +3049,97 @@ pub fn wrap(g: &Canvas, text: &str, max_w: f64) -> Vec<String> {
 pub fn crime_name(role: &str) -> &'static str {
     crime(role).map(|c| c.name).unwrap_or("Suspect")
 }
+
+#[cfg(test)]
+mod badge_tests {
+    use super::*;
+    use crate::audio::Sound;
+
+    fn finished(caught: i64, trust: f64) -> Game {
+        let mut g = Game::new(Sound::new(None), Save::default());
+        g.start_shift(Some(0));
+        g.caught = caught;
+        g.trust = trust;
+        g.end_shift(true, None);
+        g
+    }
+
+    #[test]
+    fn first_catch_and_clean_beat_are_awarded_and_saved() {
+        let g = finished(3, 100.0);
+        let r = g.result.as_ref().expect("result");
+        assert!(r.earned.contains(&"First Ticket"));
+        assert!(r.earned.contains(&"Clean Beat"));
+        assert_eq!(g.save.extra["badges"]["first"], serde_json::Value::Bool(true));
+    }
+
+    #[test]
+    fn no_badge_without_a_catch() {
+        let g = finished(0, 50.0);
+        let r = g.result.as_ref().expect("result");
+        assert!(!r.earned.contains(&"First Ticket"));
+        assert!(!r.earned.contains(&"Clean Beat"));
+    }
+}
+
+#[cfg(test)]
+mod coat_and_mission_tests {
+    use super::*;
+    use crate::audio::Sound;
+
+    #[test]
+    fn coat_costs_fish_once_and_then_wears_free() {
+        let mut g = Game::new(Sound::new(None), Save::default());
+        g.save.fish = 100;
+        assert!(!g.owns_look("ginger"));
+        assert!(g.buy_or_wear_look(1));
+        assert_eq!(g.save.fish, 60);
+        assert_eq!(g.save.look, "ginger");
+        assert!(g.owns_look("ginger"));
+        g.set_look("tabby");
+        assert!(g.buy_or_wear_look(1));
+        assert_eq!(g.save.fish, 60, "owned coats are free to wear again");
+    }
+
+    #[test]
+    fn coat_is_refused_when_too_poor() {
+        let mut g = Game::new(Sound::new(None), Save::default());
+        g.save.fish = 10;
+        assert!(!g.buy_or_wear_look(3));
+        assert!(!g.owns_look("smoke"));
+        assert_eq!(g.save.fish, 10);
+    }
+
+    #[test]
+    fn mission_pays_once() {
+        let mut g = Game::new(Sound::new(None), Save::default());
+        g.start_shift(Some(0));
+        g.caught = 3;
+        g.end_shift(true, None);
+        let first = g.save.fish;
+        assert!(g.result.as_ref().unwrap().mission_now);
+        // a second run of the same shift does not pay again
+        g.state = State::Play;
+        g.start_shift(Some(0));
+        g.caught = 3;
+        g.end_shift(true, None);
+        assert!(!g.result.as_ref().unwrap().mission_now);
+        assert!(g.save.fish - first < first + 30);
+    }
+}
+
+#[cfg(test)]
+mod return_tests {
+    use super::*;
+
+    #[test]
+    fn magpies_return_is_the_last_shift_and_harder() {
+        assert_eq!(SHIFTS.len(), 6);
+        let last = &SHIFTS[5];
+        assert_eq!(last.name, "Magpie's Return");
+        assert!(last.boss && last.hard);
+        assert!(!SHIFTS[4].hard, "the first heist stays the normal fight");
+        assert_eq!(mission_text(last.name), Some("Win with at least 80 city trust left"));
+    }
+}
+

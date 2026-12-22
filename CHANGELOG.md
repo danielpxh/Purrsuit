@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-22
+
+### Added
+
+- Cat coats to buy at the Precinct: Ginger, Silver and Smoke cost 40, 60 and 80 fish treats.
+  Tabby is free. Once bought, a coat can be worn any time.
+- A bonus mission on every shift, such as "Catch 3 or more with no wrong tackles". Finishing
+  one pays 30 fish treats, once.
+- Seven badges, such as First Ticket, Silent Paws and Magpie Caught. They are shown on the
+  Precinct screen and on the results screen when earned.
+- Touch help icons on How to Play, next to each touch control.
+- Magpie's Return, a harder final rematch with the Magpie. She has four hearts, smokes more
+  often and throws marbles sooner.
+
+### Changed
+
+- Menu, button and heading text now uses Title Case, for example "Start Patrol" and
+  "How to Play?".
+- "The beat" is now "Your Patrol Area", and "Beat report" is now "Shift Report".
+- The cat's meow sounds more like a cat: a soft hum that opens into a long "eh-ow".
+- Reset Progress asks you to confirm first. The HTML build also needs you to type Yes.
+- The HTML build's code is formatted for readability. Behaviour is unchanged.
+- The desktop build matches the HTML build for coats, missions, badges and the new shift.
+
 ## [0.1.2] - 2026-12-21
 
 ### Added

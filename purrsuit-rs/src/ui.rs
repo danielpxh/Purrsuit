@@ -7,7 +7,7 @@
 use crate::art::{self, CAT_LOOKS};
 use crate::canvas::{Align, Baseline, Canvas, FontId};
 use crate::entities::{crime, Cat, Human};
-use crate::game::{wrap, Game, State, PATROL, SHIFTS, UPGRADES};
+use crate::game::{mission_text, wrap, Game, State, COAT_COSTS, PATROL, SHIFTS, UPGRADES};
 use crate::save::{self, decode_save, encode_save};
 use crate::util::*;
 
@@ -323,8 +323,12 @@ impl Ui {
                 }
             }
             Act::Look(k) => {
-                g.set_look(CAT_LOOKS[k].0);
-                g.sound.play("ui", None);
+                if g.buy_or_wear_look(k) {
+                    g.sound.play("ui", None);
+                } else {
+                    g.sound.play("wrong", None);
+                    self.msg = format!("Need {} Fish Treats for that coat.", COAT_COSTS[k]);
+                }
             }
             Act::CopyCode => {
                 self.code = encode_save(&g.save);
@@ -518,7 +522,7 @@ impl Ui {
         let mut x = x;
         x += self.button(c, b, x, y, &format!("Sound {}", if s.sound { "on" } else { "off" }), 14.0, Style::Chip(s.sound), Act::Sound, true, false) + 10.0;
         x += self.button(c, b, x, y, &format!("Music {}", if s.music { "on" } else { "off" }), 14.0, Style::Chip(s.music), Act::Music, true, false) + 10.0;
-        self.button(c, b, x, y, &format!("Screen shake {}", if s.shake { "on" } else { "off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
+        self.button(c, b, x, y, &format!("Screen Shake {}", if s.shake { "On" } else { "Off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
         self.display_toggles(c, g, b, x0, y + 46.0);
     }
 
@@ -585,7 +589,7 @@ impl Ui {
         c.fill_style(SUN);
         c.fill_text("Purrsuit", x, y);
         y += 46.0;
-        let tag = "Officer Whiskers is on the beat. Litterbugs, jaywalkers, taggers and thieves: nobody breaks the rules on these streets.";
+        let tag = "Officer Whiskers is on patrol. Litterbugs, jaywalkers, taggers and thieves: nobody breaks the rules on these streets.";
         c.font(FontId::Nunito, 19.0);
         for l in wrap(c, tag, 540.0) {
             self.text(c, &l, x, y + 2.0, 19.0, "rgba(29,27,46,0.5)", FontId::Nunito);
@@ -594,9 +598,9 @@ impl Ui {
         }
         y += 18.0;
         let mut bx = x;
-        bx += self.button(c, b, bx, y, "Start patrol", 24.0, Style::Sun, Act::Play, true, true) + 12.0;
+        bx += self.button(c, b, bx, y, "Start Patrol", 24.0, Style::Sun, Act::Play, true, true) + 12.0;
         bx += self.button(c, b, bx, y + 4.0, "Precinct", 20.0, Style::Blue, Act::Shop, true, false) + 12.0;
-        bx += self.button(c, b, bx, y + 4.0, "How to play", 20.0, Style::Ghost, Act::Help, true, false) + 12.0;
+        bx += self.button(c, b, bx, y + 4.0, "How to Play?", 20.0, Style::Ghost, Act::Help, true, false) + 12.0;
         self.button(c, b, bx, y + 4.0, "Quit", 20.0, Style::Ghost, Act::Exit, true, false);
         y += 90.0;
         let total: i64 = s.stars.iter().sum();
@@ -665,7 +669,7 @@ impl Ui {
         let s = &g.save;
         self.card(c, 0.0, 0.0, lw, lh);
         let (x0, y0, w) = (26.0, 26.0, lw - 52.0);
-        self.head_row(c, b, x0, y0, w, "", "Choose your shift", Some(("Back", Act::Title)));
+        self.head_row(c, b, x0, y0, w, "", "Choose Shift to Start", Some(("Back", Act::Title)));
         let cols = 3.0;
         let gap = 14.0;
         let cw = (w - gap * (cols - 1.0)) / cols;
@@ -739,7 +743,7 @@ impl Ui {
             };
             self.para(c, &sub, cx + 14.0, cy + lift + if patrol { 130.0 } else { 162.0 }, cw - 28.0, 14.0, SOFT_INK, FontId::NunitoX);
             c.global_alpha(1.0);
-            let primary = !patrol && i as i64 == (s.unlocked - 1).min(4);
+            let primary = !patrol && i as i64 == (s.unlocked - 1).min(SHIFTS.len() as i64 - 1);
             b.push(Btn { x: cx, y: cy, w: cw, h: ch, act: Act::Brief(if patrol { None } else { Some(i) }), enabled: !locked, primary });
         }
     }
@@ -769,7 +773,12 @@ impl Ui {
         };
         let mut y = self.para(c, &goal, x0, y0 + 110.0, w, 19.0, INK, FontId::NunitoX);
         y += 10.0;
-        self.heading(c, "Wanted on this beat", x0, y, 24.0, INK);
+        if let Some(text) = mission_text(d.name) {
+            let done = g.save.extra.get("missions").and_then(|v| v.get(idx.map(|i| i.to_string()).unwrap_or_default())).is_some();
+            let line = format!("Bonus mission: {}. {}", text, if done { "Done!" } else { "+30 Fish Treats" });
+            y = self.para(c, &line, x0, y, w, 17.0, INK, FontId::NunitoX) + 6.0;
+        }
+        self.heading(c, "Wanted in This Area", x0, y, 24.0, INK);
         y += 16.0;
         let mut roles: Vec<&'static str> = d.crimes.iter().map(|c| c.0).collect();
         if d.boss {
@@ -844,7 +853,8 @@ impl Ui {
         y += 10.0;
         let mut x = x0;
         for (k, (key, cc)) in CAT_LOOKS.iter().enumerate() {
-            x += self.button(c, b, x, y, cc.name, 14.0, Style::Chip(s.look == *key), Act::Look(k), true, false) + 10.0;
+            let label = if g.owns_look(key) { cc.name.to_string() } else { format!("{} · {} Fish", cc.name, COAT_COSTS[k]) };
+            x += self.button(c, b, x, y, &label, 14.0, Style::Chip(s.look == *key), Act::Look(k), true, false) + 10.0;
         }
         y += 58.0;
         let cols = 3;
@@ -868,7 +878,7 @@ impl Ui {
             self.button(c, b, cx + 14.0, cy + 78.0, &label, 17.0, if !max && s.fish >= cost { Style::Sun } else { Style::Ghost }, Act::Buy(k), !max, false);
         }
         y += 2.0 * (ch + gap) + 22.0;
-        self.heading(c, "Offline save", x0, y, 21.0, INK);
+        self.heading(c, "Offline Save", x0, y, 21.0, INK);
         y = self.para(c, "Progress is saved on this computer. To move it to another device (or to or from the web version), copy the save code and paste it there. Codes from the HTML build work here.", x0, y + 24.0, w, 14.0, INK, FontId::Nunito);
         // code box
         c.rr(x0, y - 4.0, w, 40.0, 10.0);
@@ -884,13 +894,13 @@ impl Ui {
         self.text(c, &line, x0 + 12.0, y + 21.0, 13.0, if self.code.is_empty() { "#9a98b0" } else { INK }, FontId::Nunito);
         y += 48.0;
         let mut x = x0;
-        x += self.button(c, b, x, y, "Copy save code", 17.0, Style::Sun, Act::CopyCode, true, false) + 10.0;
-        x += self.button(c, b, x, y, "Load code from clipboard", 17.0, Style::Blue, Act::LoadCode, true, false) + 14.0;
+        x += self.button(c, b, x, y, "Show Saved Code", 17.0, Style::Sun, Act::CopyCode, true, false) + 10.0;
+        x += self.button(c, b, x, y, "Load Pasted Code", 17.0, Style::Blue, Act::LoadCode, true, false) + 14.0;
         if !self.msg.is_empty() {
             self.text(c, &self.msg, x, y + 27.0, 14.0, INK, FontId::NunitoX);
         }
         let by = lh - 74.0;
-        self.button(c, b, x0, by + 3.0, if self.confirm_reset { "Press again to erase all progress" } else { "Reset progress" }, 14.0, Style::Danger, Act::Reset, true, false);
+        self.button(c, b, x0, by + 3.0, if self.confirm_reset { "Press Again to Erase All Progress" } else { "Reset Progress" }, 14.0, Style::Danger, Act::Reset, true, false);
         c.font(FontId::Lilita, 20.0);
         let dw = c.measure_text("Done") + 44.0;
         self.button(c, b, x0 + w - dw, by, "Done", 20.0, Style::Sun, Act::Title, true, true);
@@ -900,7 +910,7 @@ impl Ui {
         self.card(c, 0.0, 0.0, lw, lh);
         let (x0, y0, w) = (26.0, 26.0, lw - 52.0);
         // Back is the primary button here, as in the HTML build
-        self.heading(c, "How to play", x0, y0 + 40.0, 44.0, INK);
+        self.heading(c, "How to Play?", x0, y0 + 40.0, 44.0, INK);
         c.font(FontId::Lilita, 17.0);
         let bw = c.measure_text("Back") + 32.0;
         self.button(c, b, x0 + w - bw, y0, "Back", 17.0, Style::Ghost, Act::Title, true, true);
@@ -936,7 +946,7 @@ impl Ui {
         self.para(c, "A gamepad works too: left stick, A to pounce, X to meow, Y for Cat Eyes, bumpers to sprint and sneak, Start to pause.", x0, y + 40.0, colw, 14.0, "#3a3a52", FontId::Nunito);
         let x1 = x0 + colw + 30.0;
         let mut y = y0 + 96.0;
-        self.heading(c, "The beat", x1, y, 22.0, INK);
+        self.heading(c, "Your Patrol Area", x1, y, 22.0, INK);
         y += 30.0;
         let steps = [
             "Spot it. Rule-breakers look shifty right before they act. If you see the act, they're marked with a red !. If a citizen reports it, you get an orange search circle instead.",
@@ -986,14 +996,14 @@ impl Ui {
             }
         };
         col(c, b, 100.0, "Resume", 24.0, Style::Sun, Act::Resume, true, self);
-        col(c, b, 176.0, "Restart shift", 20.0, Style::Blue, Act::Restart, false, self);
-        col(c, b, 244.0, "Quit to menu", 20.0, Style::Ghost, Act::Quit, false, self);
+        col(c, b, 176.0, "Restart Shift", 20.0, Style::Blue, Act::Restart, false, self);
+        col(c, b, 244.0, "Quit to Menu", 20.0, Style::Ghost, Act::Quit, false, self);
         // toggles wrap to two rows in the narrow card
         let s = &g.save;
         let mut x = 26.0;
         x += self.button(c, b, x, 316.0, &format!("Sound {}", if s.sound { "on" } else { "off" }), 14.0, Style::Chip(s.sound), Act::Sound, true, false) + 10.0;
         self.button(c, b, x, 316.0, &format!("Music {}", if s.music { "on" } else { "off" }), 14.0, Style::Chip(s.music), Act::Music, true, false);
-        self.button(c, b, 26.0, 370.0, &format!("Screen shake {}", if s.shake { "on" } else { "off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
+        self.button(c, b, 26.0, 370.0, &format!("Screen Shake {}", if s.shake { "On" } else { "Off" }), 14.0, Style::Chip(s.shake), Act::Shake, true, false);
         self.display_toggles(c, g, b, 26.0, 424.0);
         let _ = lh;
     }
@@ -1071,6 +1081,14 @@ impl Ui {
         c.text_align(Align::Left);
         c.fill_style(INK);
         c.fill_text(&format!("+{} fish treats", r.fish), lw / 2.0 - 68.0, y0 + 256.0);
+        if r.mission_now {
+            c.fill_style(INK);
+            c.fill_text("Bonus mission complete: +30 Fish Treats", lw / 2.0 - 68.0, y0 + 304.0);
+        }
+        if !r.earned.is_empty() {
+            c.fill_style(INK);
+            c.fill_text(&format!("New badge: {}!", r.earned.join(", ")), lw / 2.0 - 68.0, y0 + 280.0);
+        }
         // two columns
         let colw = (w - 30.0) / 2.0;
         let row = |c: &mut Canvas, x: f64, y: f64, a: &str, v: &str| {
@@ -1099,7 +1117,7 @@ impl Ui {
             y += 30.0;
         }
         let x1 = x0 + colw + 30.0;
-        self.heading(c, "Beat report", x1, ty, 22.0, INK);
+        self.heading(c, "Shift Report", x1, ty, 22.0, INK);
         let combo = if st.max_combo > 1 { format!("x{:.1}", (1.0 + 0.5 * (st.max_combo - 1) as f64).min(4.0)) } else { "-".into() };
         let extra = [
             ("Silent Paws catches", st.silent.to_string()),
@@ -1131,7 +1149,7 @@ impl Ui {
             ("Retry", if has_next { 20.0 } else { 24.0 }, if has_next { Style::Ghost } else { Style::Sun }, Act::Restart, !has_next),
         ];
         if has_next {
-            labels.push(("Next shift", 24.0, Style::Sun, Act::Next, true));
+            labels.push(("Next Shift", 24.0, Style::Sun, Act::Next, true));
         }
         let widths: Vec<f64> = labels
             .iter()

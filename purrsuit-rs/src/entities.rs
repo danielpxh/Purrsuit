@@ -437,6 +437,8 @@ pub struct Human {
     pub stuck: f64,
     pub has_snack: bool,
     pub hearts: i32,
+    /// hearts the Magpie starts with (3, or 4 in the rematch)
+    pub max_hearts: i32,
     pub profile: Option<Profile>,
     pub juke: f64,
     pub smoke_cd: f64,
@@ -497,6 +499,7 @@ impl Human {
             off: (rand(-9.0, 9.0), rand(-9.0, 9.0)),
             has_snack: role == "litter",
             hearts: if role == "magpie" { 3 } else { 1 },
+            max_hearts: if role == "magpie" { 3 } else { 1 },
             profile: Some(if role == "scooter" { Profile::Scooter } else { Profile::Lawful }),
             smoke_cd: 3.0,
             marble_cd: 4.0,

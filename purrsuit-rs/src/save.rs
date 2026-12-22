@@ -118,7 +118,16 @@ impl Default for Save {
             shake: true,
             seen_crimes: Map::new(),
             look: "tabby".into(),
-            extra: Map::new(),
+            // Same keys, in the same order, as defaultSave() in the web build.
+            extra: {
+                let mut m = Map::new();
+                m.insert("badges".into(), Value::Object(Map::new()));
+                let mut owned = Map::new();
+                owned.insert("tabby".into(), Value::Bool(true));
+                m.insert("owned".into(), Value::Object(owned));
+                m.insert("fishTotal".into(), Value::from(0));
+                m
+            },
         }
     }
 }
