@@ -4,7 +4,7 @@ A top-down chase and stealth game. You play Officer Whiskers, a tabby cat cop on
 small, procedurally built city. Catch rule-breakers, from litterbugs and jaywalkers up to the
 Magpie, a jewel thief, without tackling innocent citizens.
 
-![Title screen](purrsuit-rs/screenshots/title.png)
+![Title screen](purrsuit/screenshots/title-web.png)
 
 ## Two builds
 
