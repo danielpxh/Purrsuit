@@ -1,5 +1,18 @@
 # Release notes
 
+## Purrsuit 0.1.6: Coffee for Whiskers
+
+*December 22, 2026*
+
+- **Support me on Ko-fi.** The start screen has a new banner under Officer Whiskers. It opens
+  [ko-fi.com/zephrous](https://ko-fi.com/zephrous) if you'd like to treat him to a coffee.
+
+Nothing about how the game plays has changed.
+
+To play in a browser, download `purrsuit-0.1.6-html.zip`, unzip it and open `purrsuit.html`.
+
+Your saved progress carries over.
+
 ## Purrsuit 0.1.5: The Old Meow
 
 *December 22, 2026*
