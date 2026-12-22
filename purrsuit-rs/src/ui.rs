@@ -44,6 +44,7 @@ pub enum Act {
     Fullscreen,
     Controls,
     Reset,
+    Support,
     Exit,
 }
 
@@ -54,7 +55,11 @@ pub enum Request {
     SetClipboard(String),
     ReadClipboard,
     ToggleFullscreen,
+    OpenUrl(&'static str),
 }
+
+/// Same address as KOFI_URL in the web build (07_ui.js).
+pub const KOFI_URL: &str = "https://ko-fi.com/zephrous";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Style {
@@ -351,6 +356,7 @@ impl Ui {
                 g.persist();
             }
             Act::Fullscreen => return Request::ToggleFullscreen,
+            Act::Support => return Request::OpenUrl(KOFI_URL),
             Act::Controls => g.cycle_controls(),
             Act::Reset => {
                 if self.confirm_reset {
@@ -649,6 +655,44 @@ impl Ui {
         c.scale(7.0 * sc * breathe, 7.0 * sc / breathe);
         art::draw_cat(c, &cat, &g.cat_colors, t);
         c.restore();
+        self.kofi_banner(c, b, cx, 536.0, t);
+    }
+
+    /// The Ko-fi banner under the title cat, centred on `cx`.
+    fn kofi_banner(&self, c: &mut Canvas, b: &mut Vec<Btn>, cx: f64, y: f64, t: f64) {
+        let (title, sub) = ("Support Me on Ko-fi", "Treat Officer Whiskers to a coffee");
+        c.font(FontId::Lilita, 22.0);
+        let tw = c.measure_text(title);
+        c.font(FontId::NunitoX, 14.0);
+        let tw = tw.max(c.measure_text(sub));
+        let (mug, h) = (80.0, 72.0);
+        let w = mug + 16.0 + tw + 20.0;
+        let x = cx - w / 2.0;
+        let up = if b.len() == self.focus { y - 3.0 } else { y };
+        c.rr(x, y + 6.0, w, h, 18.0);
+        c.blob(INK, 3.0);
+        c.save();
+        c.rr(x, up, w, h, 18.0);
+        c.clip();
+        c.fill_style("#fff6e0");
+        c.fill_rect(x, up, w, h);
+        c.fill_style("#ff6b5e");
+        c.fill_rect(x, up, mug, h);
+        c.fill_style(INK);
+        c.fill_rect(x + mug, up, 3.0, h);
+        c.restore();
+        c.rr(x, up, w, h, 18.0);
+        c.line_width(3.0);
+        c.stroke_style(INK);
+        c.stroke();
+        c.save();
+        c.translate(x + 9.0, up + 6.0);
+        c.scale(60.0 / 64.0, 60.0 / 64.0);
+        draw_mug(c, t);
+        c.restore();
+        self.text(c, title, x + mug + 16.0, up + 33.0, 22.0, INK, FontId::Lilita);
+        self.text(c, sub, x + mug + 16.0, up + 53.0, 14.0, "#4a4a66", FontId::NunitoX);
+        b.push(Btn { x, y, w, h: h + 6.0, act: Act::Support, enabled: true, primary: false });
     }
 
     fn head_row(&self, c: &mut Canvas, b: &mut Vec<Btn>, x: f64, y: f64, w: f64, kicker: &str, title: &str, back: Option<(&str, Act)>) {
@@ -1193,6 +1237,50 @@ impl Ui {
             x += widths[i] + 12.0;
         }
     }
+}
+
+/// Coffee mug with cat ears and a heart, in a 64x64 box. Same shapes as svgMug() in the web build.
+fn draw_mug(c: &mut Canvas, t: f64) {
+    c.line_cap_round();
+    c.line_join_round();
+    for (k, sx) in [24.0, 34.0].into_iter().enumerate() {
+        let wave = (t * 2.6 + k as f64 * PI).sin();
+        c.global_alpha(0.78 + 0.22 * wave);
+        c.begin_path();
+        c.move_to(sx, 13.0 - wave * 1.5);
+        c.quad_to(sx - 4.0, 9.0 - wave * 1.5, sx, 5.0 - wave * 1.5);
+        c.line_width(3.0);
+        c.stroke_style("#ffffff");
+        c.stroke();
+    }
+    c.global_alpha(1.0);
+    for (w, col) in [(9.0, INK), (3.5, "#ffffff")] {
+        c.begin_path();
+        c.move_to(45.0, 33.0);
+        c.quad_to(58.0, 29.0, 57.0, 40.0);
+        c.quad_to(56.0, 49.0, 44.0, 48.0);
+        c.line_width(w);
+        c.stroke_style(col);
+        c.stroke();
+    }
+    c.begin_path();
+    c.move_to(12.0, 27.0);
+    for (x, y) in [(13.0, 15.0), (23.0, 22.0), (35.0, 22.0), (45.0, 15.0), (46.0, 27.0), (46.0, 46.0)] {
+        c.line_to(x, y);
+    }
+    c.quad_to(46.0, 57.0, 35.0, 57.0);
+    c.line_to(23.0, 57.0);
+    c.quad_to(12.0, 57.0, 12.0, 46.0);
+    c.close_path();
+    c.blob("#ffffff", 3.0);
+    c.begin_path();
+    c.move_to(29.0, 50.0);
+    c.bezier_to(15.0, 41.0, 19.0, 32.0, 25.0, 32.0);
+    c.quad_to(28.0, 32.0, 29.0, 35.5);
+    c.quad_to(30.0, 32.0, 33.0, 32.0);
+    c.bezier_to(39.0, 32.0, 43.0, 41.0, 29.0, 50.0);
+    c.close_path();
+    c.blob("#ff4a3a", 2.5);
 }
 
 fn shade_hover(c: &str) -> String {

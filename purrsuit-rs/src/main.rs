@@ -484,6 +484,11 @@ fn main() {
                 let _ = video.clipboard().set_clipboard_text(&s);
             }
             Request::ToggleFullscreen => toggle_fullscreen(&mut canvas),
+            Request::OpenUrl(url) => {
+                if let Err(e) = sdl2::url::open_url(url) {
+                    eprintln!("could not open {url}: {e}");
+                }
+            }
             Request::ReadClipboard => {
                 let text = video.clipboard().clipboard_text().unwrap_or_default();
                 ui.load_code(&mut game, &text);

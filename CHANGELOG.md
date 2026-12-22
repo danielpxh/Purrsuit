@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A Ko-fi banner on the start screen, in both builds. It opens https://ko-fi.com/zephrous.
+
 ## [0.1.5] - 2026-12-22
 
 ### Changed

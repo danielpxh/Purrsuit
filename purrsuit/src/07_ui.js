@@ -12,6 +12,13 @@ const svgStar = (on, s = 26) =>
   )}" fill="${on ? "#ffd23f" : "#e4e0ee"}" stroke="#1d1b2e" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const svgFish = (s = 22) =>
   `<svg width="${s}" height="${s * 0.7}" viewBox="-16 -8 32 16" aria-hidden="true"><path d="M-10 0 Q-2 -7 8 0 Q-2 7 -10 0Z M-9 0 L-15 -5 L-15 5Z" fill="#ff9a5a" stroke="#1d1b2e" stroke-width="1.6" stroke-linejoin="round"/><circle cx="4" cy="-1" r="1.3" fill="#1d1b2e"/></svg>`;
+const KOFI_URL = "https://ko-fi.com/zephrous";
+// A coffee mug with cat ears, a heart and a tail for a handle.
+const svgMug = () => `<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#1d1b2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <path class="steam" d="M24 13 Q20 9 24 5" stroke="#fff"/><path class="steam" d="M34 13 Q30 9 34 5" stroke="#fff"/>
+  <path d="M45 33 Q58 29 57 40 Q56 49 44 48" stroke-width="9"/><path d="M45 33 Q58 29 57 40 Q56 49 44 48" stroke="#fff" stroke-width="3.5"/>
+  <path d="M12 27 L13 15 L23 22 L35 22 L45 15 L46 27 L46 46 Q46 57 35 57 L23 57 Q12 57 12 46 Z" fill="#fff"/>
+  <path d="M29 50 C15 41 19 32 25 32 Q28 32 29 35.5 Q30 32 33 32 C39 32 43 41 29 50Z" fill="#ff4a3a" stroke-width="2.5"/></svg>`;
 const THEME_COLS = {
   maple: ["#8cc866", "#f0b85a"],
   market: ["#f2a93b", "#e94e4e"],
@@ -66,6 +73,7 @@ const UI = {
     addEventListener("keydown", (e) => {
       if (!this.cur) return;
       if (e.target && e.target.tagName === "INPUT") return; // typing in a box, e.g. Yes to reset
+      if (e.code === "Enter" && e.target && e.target.tagName === "A") return; // let Enter open a focused link
       const s = this.scroller();
       if (s !== this.el && !(e.target && e.target.tagName === "TEXTAREA")) {
         const page = s.clientHeight * 0.85;
@@ -334,6 +342,10 @@ const UI = {
         ${this.toggles()}
       </div>
       <div class="title-right"><canvas id="titlecat" width="520" height="520" aria-label="Officer Whiskers, a tabby cat in a police cap"></canvas></div>
+      <a class="kofi" href="${KOFI_URL}" target="_blank" rel="noopener">
+        <span class="kofi-mug">${svgMug()}</span>
+        <span class="kofi-text"><b>Support Me on Ko-fi</b><span>Treat Officer Whiskers to a coffee</span></span>
+      </a>
     </div>`;
   },
   mountTitleCat() {
